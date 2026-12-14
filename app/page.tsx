@@ -1,6 +1,6 @@
 'use client';
 
-import { Suspense, useMemo } from 'react';
+import { Suspense, useMemo, useState } from 'react';
 import { SearchForm } from '@/components/search/SearchForm';
 import { NoResults } from '@/components/search/NoResults';
 import { PopularFeatures } from '@/components/home/PopularFeatures';
@@ -35,6 +35,12 @@ function HomePage() {
     enabled: hasSearched && results.length > 0,
   });
 
+  const [initialYears, setInitialYears] = useState<string[]>([]);
+  const handleSearchWithYears = (q: string, years?: string[]) => {
+    setInitialYears(years ?? []);
+    handleSearch(q);
+  };
+
   return (
     <div className="min-h-screen">
       {/* Glass Navbar */}
@@ -46,8 +52,8 @@ function HomePage() {
         zIndex: 1000
       }}>
         <SearchForm
-          onSearch={handleSearch}
-          onClear={handleReset}
+          onSearch={(q: string) => handleSearchWithYears(q)}
+          onClear={() => { setInitialYears([]); handleReset(); }}
           isLoading={loading}
           initialQuery={query}
           currentSource=""
@@ -65,13 +71,14 @@ function HomePage() {
             availableSources={availableSources}
             loading={loading}
             latencies={latencies}
+            initialYears={initialYears}
           />
         )}
 
         {/* Popular Features - Homepage */}
         {!loading && !hasSearched && (
           <>
-            <PopularFeatures onSearch={handleSearch} />
+            <PopularFeatures onSearch={handleSearchWithYears} />
           </>
         )}
 
