@@ -4,6 +4,7 @@ import { Card } from '@/components/ui/Card';
 import { Badge } from '@/components/ui/Badge';
 import { Icons } from '@/components/ui/Icon';
 import { getSourceName } from '@/lib/utils/source-names';
+import { toTaiwanTitle } from '@/lib/utils/tw-title';
 
 /**
  * Split person names by common delimiters (comma, Chinese comma, slash).
@@ -33,7 +34,7 @@ export function VideoMetadata({ videoData, source, title }: VideoMetadataProps) 
         )}
         <div className="flex-1">
           <h1 className="text-xl sm:text-2xl lg:text-3xl font-bold text-[var(--text-color)] mb-3">
-            {videoData?.vod_name || title}
+            {toTaiwanTitle(videoData?.vod_name || title || '')}
           </h1>
           <div className="flex flex-wrap gap-2 mb-4">
             {source && (
