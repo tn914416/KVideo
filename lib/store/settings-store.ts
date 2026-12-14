@@ -40,7 +40,8 @@ export interface AppSettings {
   adKeywords: string[]; // Dynamically loaded ad keywords
   // Search & Display settings
   realtimeLatency: boolean; // Enable real-time latency ping updates
-  searchDisplayMode: SearchDisplayMode; // 'normal' = individual cards, 'grouped' = group same-name videos
+  searchDisplayMode: SearchDisplayMode; // 'normal' = individual cards, 'grouped' = group same-name videos (default)
+  searchDisplayModeGroupedDefault?: boolean; // migration flag: grouped became the default
   episodeReverseOrder: boolean; // Persist episode list reverse state
   fullscreenType: 'auto' | 'native' | 'window'; // Fullscreen mode preference: 'auto' (native on desktop, window on mobile) | 'native' | 'window'
   proxyMode: ProxyMode; // Proxy behavior: 'retry' | 'none' | 'always'
@@ -119,7 +120,8 @@ function getDefaultAppSettings(): AppSettings {
     adFilterMode: 'heuristic',
     adKeywords: [],
     realtimeLatency: false,
-    searchDisplayMode: 'normal',
+    searchDisplayMode: 'grouped',
+    searchDisplayModeGroupedDefault: true,
     episodeReverseOrder: false,
     fullscreenType: 'auto',
     proxyMode: 'retry',
@@ -201,7 +203,8 @@ export const settingsStore = {
         adFilterMode: parsed.adFilterMode || 'heuristic',
         adKeywords: Array.isArray(parsed.adKeywords) ? parsed.adKeywords : [],
         realtimeLatency: parsed.realtimeLatency !== undefined ? parsed.realtimeLatency : false,
-        searchDisplayMode: parsed.searchDisplayMode === 'grouped' ? 'grouped' : 'normal',
+        searchDisplayMode: !parsed.searchDisplayModeGroupedDefault ? 'grouped' : (parsed.searchDisplayMode === 'normal' ? 'normal' : 'grouped'),
+        searchDisplayModeGroupedDefault: true,
         episodeReverseOrder: parsed.episodeReverseOrder !== undefined ? parsed.episodeReverseOrder : false,
         fullscreenType: (parsed.fullscreenType === 'window' || parsed.fullscreenType === 'native' || parsed.fullscreenType === 'auto') ? parsed.fullscreenType : 'auto',
         proxyMode: (parsed.proxyMode === 'retry' || parsed.proxyMode === 'none' || parsed.proxyMode === 'always') ? parsed.proxyMode : 'retry',
