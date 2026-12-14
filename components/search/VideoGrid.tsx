@@ -3,7 +3,8 @@
 import { useState, useRef, useCallback, useMemo, memo, useEffect } from 'react';
 import { usePathname, useSearchParams } from 'next/navigation';
 import { VideoCard } from './VideoCard';
-import { VideoGroupCard, GroupedVideo } from './VideoGroupCard';
+import { VideoGroupCard } from './VideoGroupCard';
+import { groupVideos, GroupedVideo } from '@/lib/utils/group-videos';
 import { settingsStore } from '@/lib/store/settings-store';
 import { Video } from '@/lib/types';
 
@@ -22,7 +23,7 @@ export const VideoGrid = memo(function VideoGrid({
 }: VideoGridProps) {
   const [activeCardId, setActiveCardId] = useState<string | null>(null);
   const [visibleCount, setVisibleCount] = useState(24);
-  const [displayMode, setDisplayMode] = useState<'normal' | 'grouped'>('normal');
+  const [displayMode, setDisplayMode] = useState<'normal' | 'grouped'>('grouped');
   const gridRef = useRef<HTMLDivElement>(null);
   const observerRef = useRef<IntersectionObserver | null>(null);
   const pathname = usePathname();
@@ -69,38 +70,12 @@ export const VideoGrid = memo(function VideoGrid({
     return () => unsubscribe();
   }, [pathname, searchParams, videos.length]);
 
-  if (videos.length === 0) {
-    return null;
-  }
-
-  // Group videos by name when in grouped mode
+  // Group same title (Taiwanized name + year) from many sources into one
+  // card. Runs on the already-filtered list, so source/type/language/year
+  // filters keep working and "N 源" counts only visible sources.
   const groupedVideos = useMemo<GroupedVideo[]>(() => {
     if (displayMode !== 'grouped') return [];
-
-    const groups = new Map<string, Video[]>();
-
-    videos.forEach(video => {
-      const name = video.vod_name.toLowerCase().trim();
-      if (!groups.has(name)) {
-        groups.set(name, []);
-      }
-      groups.get(name)!.push(video);
-    });
-
-    return Array.from(groups.entries()).map(([, groupVideos]) => {
-      // Sort by latency (lowest first) 
-      const sorted = [...groupVideos].sort((a, b) => {
-        if (a.latency === undefined) return 1;
-        if (b.latency === undefined) return -1;
-        return a.latency - b.latency;
-      });
-
-      return {
-        representative: sorted[0],
-        videos: sorted,
-        name: sorted[0].vod_name,
-      };
-    });
+    return groupVideos(videos);
   }, [videos, displayMode]);
 
   // Callback ref for the load more trigger
@@ -159,13 +134,17 @@ export const VideoGrid = memo(function VideoGrid({
   const groupItems = useMemo(() => {
     if (displayMode !== 'grouped') return [];
 
-    return groupedVideos.map((group, index) => ({
+    return groupedVideos.map((group) => ({
       group,
-      cardId: `group-${group.representative.vod_id}-${index}`,
+      cardId: `group-${group.name}-${group.representative.vod_year || ''}`,
     }));
   }, [groupedVideos, displayMode]);
 
   const totalItems = displayMode === 'grouped' ? groupItems.length : videoItems.length;
+
+  if (videos.length === 0) {
+    return null;
+  }
 
   return (
     <>
