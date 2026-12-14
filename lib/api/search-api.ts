@@ -4,10 +4,11 @@ import type {
     ApiSearchResponse,
 } from '@/lib/types';
 import { fetchWithTimeout, withRetry } from './http-utils';
+import { queryVariants } from '@/lib/utils/zh-convert';
 /**
- * Search videos from a single source
+ * Search videos from a single source with one exact query string
  */
-async function searchVideosBySource(
+async function fetchSourcePage(
     query: string,
     source: VideoSource,
     page: number = 1
@@ -64,6 +65,54 @@ async function searchVideosBySource(
     }
 }
 
+
+/**
+ * Search one source with every script variant of the query
+ * (original / Simplified / Traditional) in parallel and merge,
+ * deduping by vod_id. Sources are mostly Simplified, so a
+ * Traditional query must also be sent in Simplified (and vice versa).
+ */
+async function searchVideosBySource(
+    query: string,
+    source: VideoSource,
+    page: number = 1
+): Promise<{ results: VideoItem[]; source: string; responseTime: number; pagecount: number }> {
+    const variants = queryVariants(query);
+    if (variants.length === 1) {
+        return fetchSourcePage(variants[0], source, page);
+    }
+
+    const settled = await Promise.allSettled(
+        variants.map(variant => fetchSourcePage(variant, source, page))
+    );
+    const fulfilled = settled.filter(
+        (r): r is PromiseFulfilledResult<Awaited<ReturnType<typeof fetchSourcePage>>> =>
+            r.status === 'fulfilled'
+    );
+    if (fulfilled.length === 0) {
+        // Every variant failed: surface the first error as before.
+        throw (settled[0] as PromiseRejectedResult).reason;
+    }
+
+    const seen = new Set<string>();
+    const results: VideoItem[] = [];
+    for (const { value } of fulfilled) {
+        for (const item of value.results) {
+            const key = String(item.vod_id);
+            if (!seen.has(key)) {
+                seen.add(key);
+                results.push(item);
+            }
+        }
+    }
+
+    return {
+        results,
+        source: source.id,
+        responseTime: Math.max(...fulfilled.map(r => r.value.responseTime)),
+        pagecount: Math.max(...fulfilled.map(r => r.value.pagecount)),
+    };
+}
 
 /**
  * Search videos from multiple sources in parallel
