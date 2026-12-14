@@ -131,7 +131,7 @@ export function TypeBadgeList({ badges, selectedTypes, onToggleType }: TypeBadge
 
       {/* Mobile & Tablet: Horizontal Scroll */}
       <div
-        className="flex md:hidden flex-1 -mx-1 px-1 overflow-hidden"
+        className="flex md:hidden flex-1 min-w-0 -mx-1 px-1 overflow-hidden"
         role="group"
         aria-label="类型筛选"
       >
