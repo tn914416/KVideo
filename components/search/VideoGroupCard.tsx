@@ -12,18 +12,11 @@ import { Card } from '@/components/ui/Card';
 import { Badge } from '@/components/ui/Badge';
 import { Icons } from '@/components/ui/Icon';
 import { FavoriteButton } from '@/components/favorites/FavoriteButton';
-import { Video } from '@/lib/types';
+import type { GroupedVideo } from '@/lib/utils/group-videos';
+
+export type { GroupedVideo };
 import { parseVideoTitle } from '@/lib/utils/video';
 import { toTaiwanTitle } from '@/lib/utils/tw-title';
-
-export interface GroupedVideo {
-    /** Representative video (lowest latency) */
-    representative: Video;
-    /** All videos in this group */
-    videos: Video[];
-    /** Group name (vod_name) */
-    name: string;
-}
 
 interface VideoGroupCardProps {
     group: GroupedVideo;
@@ -41,7 +34,8 @@ export const VideoGroupCard = memo<VideoGroupCardProps>(({
     onCardClick,
     isPremium = false
 }) => {
-    const { representative, videos, name } = group;
+    const { representative, videos, name, poster } = group;
+    const posterUrl = representative.vod_pic || poster;
 
 
     // Generate URL with grouped sources data
@@ -82,7 +76,7 @@ export const VideoGroupCard = memo<VideoGroupCardProps>(({
                 href={videoUrl}
                 onClick={(e) => onCardClick(e, cardId, videoUrl)}
                 role="listitem"
-                aria-label={`${name} - ${videos.length} 个源${representative.vod_remarks ? ` - ${representative.vod_remarks}` : ''}`}
+                aria-label={`${name} - ${videos.length} 個源${representative.vod_remarks ? ` - ${representative.vod_remarks}` : ''}`}
                 prefetch={false}
                 data-focusable
                 className="group cursor-pointer hover:translate-y-[-2px] transition-transform duration-200 ease-out block h-full"
@@ -97,9 +91,9 @@ export const VideoGroupCard = memo<VideoGroupCardProps>(({
                 >
                     {/* Poster */}
                     <div className="relative aspect-[2/3] bg-[color-mix(in_srgb,var(--glass-bg)_50%,transparent)] rounded-[var(--radius-2xl)] overflow-hidden">
-                        {representative.vod_pic ? (
+                        {posterUrl ? (
                             <Image
-                                src={representative.vod_pic}
+                                src={posterUrl}
                                 alt={name}
                                 fill
                                 className="object-cover rounded-[var(--radius-2xl)]"
@@ -126,11 +120,13 @@ export const VideoGroupCard = memo<VideoGroupCardProps>(({
 
                         {/* Badge Container */}
                         <div className="absolute top-2 left-2 right-2 z-10 flex items-center justify-between gap-1">
-                            {/* Source count badge */}
-                            <Badge variant="primary" className="bg-[var(--accent-color)] flex-shrink-0">
-                                <Icons.Layers size={12} className="mr-1" />
-                                {videos.length} 源
-                            </Badge>
+                            {/* Source count badge (only when merged) */}
+                            {videos.length > 1 && (
+                                <Badge variant="primary" className="bg-[var(--accent-color)] flex-shrink-0">
+                                    <Icons.Layers size={12} className="mr-1" />
+                                    {videos.length} 源
+                                </Badge>
+                            )}
                         </div>
 
                         {/* Favorite Button - Top Right */}
@@ -139,7 +135,7 @@ export const VideoGroupCard = memo<VideoGroupCardProps>(({
                                 videoId={representative.vod_id}
                                 source={representative.source}
                                 title={name}
-                                poster={representative.vod_pic}
+                                poster={posterUrl}
                                 sourceName={representative.sourceName}
                                 type={representative.type_name}
                                 year={representative.vod_year}
@@ -161,7 +157,7 @@ export const VideoGroupCard = memo<VideoGroupCardProps>(({
                             <div className="absolute bottom-0 left-0 right-0 p-3">
                                 {isActive && (
                                     <div className="lg:hidden text-white/90 text-xs mb-2 font-medium">
-                                        再次点击播放 →
+                                        再次點擊播放 →
                                     </div>
                                 )}
                                 {representative.type_name && (
