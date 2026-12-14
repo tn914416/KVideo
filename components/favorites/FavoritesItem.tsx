@@ -6,6 +6,7 @@
 import { Icons } from '@/components/ui/Icon';
 import { formatDate } from '@/lib/utils/format-utils';
 import type { FavoriteItem } from '@/lib/types';
+import { toTaiwanTitle } from '@/lib/utils/tw-title';
 
 interface FavoritesItemProps {
     item: FavoriteItem;
@@ -73,7 +74,7 @@ export function FavoritesItem({ item, onRemove, isPremium = false }: FavoritesIt
                     {/* Info */}
                     <div className="flex-1 min-w-0">
                         <h3 className="text-sm font-medium text-[var(--text-color)] truncate group-hover:text-[var(--accent-color)] transition-colors mb-1">
-                            {item.title}
+                            {toTaiwanTitle(item.title)}
                         </h3>
                         {item.year && (
                             <p className="text-xs text-[var(--text-color-secondary)] mb-1">
