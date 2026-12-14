@@ -21,6 +21,7 @@ export interface ModeSettings {
   proxyMode: ProxyMode;
   realtimeLatency: boolean;
   searchDisplayMode: SearchDisplayMode;
+  searchDisplayModeGroupedDefault?: boolean;
   episodeReverseOrder: boolean;
   rememberScrollPosition: boolean;
   personalizedRecommendations: boolean;
@@ -44,7 +45,8 @@ function getDefaultModeSettings(): ModeSettings {
     fullscreenType: 'auto',
     proxyMode: 'retry',
     realtimeLatency: false,
-    searchDisplayMode: 'normal',
+    searchDisplayMode: 'grouped',
+    searchDisplayModeGroupedDefault: true,
     episodeReverseOrder: false,
     rememberScrollPosition: true,
     personalizedRecommendations: true,
@@ -81,7 +83,8 @@ export const premiumModeSettingsStore = {
         fullscreenType: (parsed.fullscreenType === 'window' || parsed.fullscreenType === 'native' || parsed.fullscreenType === 'auto') ? parsed.fullscreenType : 'auto',
         proxyMode: (parsed.proxyMode === 'retry' || parsed.proxyMode === 'none' || parsed.proxyMode === 'always') ? parsed.proxyMode : 'retry',
         realtimeLatency: parsed.realtimeLatency !== undefined ? parsed.realtimeLatency : false,
-        searchDisplayMode: parsed.searchDisplayMode === 'grouped' ? 'grouped' : 'normal',
+        searchDisplayMode: !parsed.searchDisplayModeGroupedDefault ? 'grouped' : (parsed.searchDisplayMode === 'normal' ? 'normal' : 'grouped'),
+        searchDisplayModeGroupedDefault: true,
         episodeReverseOrder: parsed.episodeReverseOrder !== undefined ? parsed.episodeReverseOrder : false,
         rememberScrollPosition: parsed.rememberScrollPosition !== undefined ? parsed.rememberScrollPosition : true,
         personalizedRecommendations: parsed.personalizedRecommendations !== undefined ? parsed.personalizedRecommendations : true,
