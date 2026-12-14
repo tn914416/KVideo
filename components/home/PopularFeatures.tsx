@@ -142,7 +142,7 @@ export function PopularFeatures({ onSearch }: PopularFeaturesProps) {
       {/* Year quick search */}
       {!effectiveRecommendSelected && (
         <div className="mb-6 -mx-1 px-1 overflow-hidden">
-          <div className="flex items-center gap-2 overflow-x-auto pb-2 scrollbar-hide snap-x md:flex-wrap md:overflow-visible">
+          <div className="flex flex-wrap items-center gap-2 pb-2">
             <span className="text-sm font-semibold text-[var(--text-color)] shrink-0">年份</span>
             {YEAR_FILTERS.map((year) => (
               <button
