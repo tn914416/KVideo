@@ -137,6 +137,19 @@ export function useTagManager() {
         }
     };
 
+    // Ensure a genre tag exists (for the homepage genre filter row)
+    // and select it. Genre values are Simplified, matching Douban tags.
+    const handleSelectGenre = (genreValue: string) => {
+        const existing = tags.find(t => t.value === genreValue);
+        if (existing) {
+            setSelectedTag(existing.id);
+            return;
+        }
+        const newTag = { id: `tag_${genreValue}`, label: genreValue, value: genreValue };
+        saveTags([...tags, newTag]);
+        setSelectedTag(newTag.id);
+    };
+
     return {
         tags,
         selectedTag,
@@ -154,5 +167,6 @@ export function useTagManager() {
         handleDeleteTag,
         handleRestoreDefaults,
         handleDragEnd,
+        handleSelectGenre,
     };
 }
