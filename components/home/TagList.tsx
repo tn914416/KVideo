@@ -19,6 +19,7 @@ import {
 import { SortableTag, Tag } from './SortableTag';
 import { useState, useRef, useEffect } from 'react';
 import { Icons } from '@/components/ui/Icon';
+import { toTraditional } from '@/lib/utils/zh-convert';
 
 interface RecommendTagConfig {
     label: string;
@@ -156,7 +157,7 @@ export function TagList({
                 {activeId && activeTag ? (
                     <div className="relative flex-shrink-0 animate-jiggle">
                         <button className="px-6 py-2.5 text-sm font-semibold whitespace-nowrap rounded-[var(--radius-full)] bg-[var(--accent-color)] text-white shadow-xl scale-110 cursor-grabbing border border-transparent">
-                            {activeTag.label}
+                            {toTraditional(activeTag.label)}
                         </button>
                     </div>
                 ) : null}
