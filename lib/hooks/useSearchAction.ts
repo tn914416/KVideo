@@ -79,13 +79,26 @@ export function useSearchAction({ state, onCacheUpdate, onUrlUpdate }: UseSearch
 
             const sourcesMap = new Map<string, { count: number; name: string }>();
 
+            // Batch streamed videos: year searches return hundreds of
+            // batches; rendering each one re-sorts the whole list and
+            // janks the page. Flush at most every 250ms.
+            let pendingVideos: Video[] = [];
+            let flushTimer: ReturnType<typeof setTimeout> | null = null;
+            const flushPending = () => {
+                if (flushTimer) { clearTimeout(flushTimer); flushTimer = null; }
+                if (pendingVideos.length === 0) return;
+                const batch = pendingVideos;
+                pendingVideos = [];
+                setResults((prev) => binaryInsertVideos(prev, batch));
+            };
+
             await processSearchStream({
                 reader,
                 currentQuery: searchQuery.trim(),
                 onStart: (total) => setTotalSources(total),
                 onVideos: (newVideos, sourceId) => {
-                    // Optimized: Insert new videos in sorted position
-                    setResults((prev) => binaryInsertVideos(prev, newVideos));
+                    pendingVideos.push(...newVideos);
+                    if (!flushTimer) flushTimer = setTimeout(flushPending, 250);
 
                     // Update source stats (accumulate across pages)
                     const existing = sourcesMap.get(sourceId);
@@ -106,6 +119,7 @@ export function useSearchAction({ state, onCacheUpdate, onUrlUpdate }: UseSearch
                     setMaxPageCount((prev) => Math.max(prev, pageCount));
                 },
                 onComplete: () => {
+                    flushPending();
                     setLoading(false);
 
                     // Update available sources with correct property names
@@ -129,6 +143,7 @@ export function useSearchAction({ state, onCacheUpdate, onUrlUpdate }: UseSearch
                     });
                 },
                 onError: (message) => {
+                    flushPending();
                     console.error('Search error:', message);
                     setLoading(false);
                 },
@@ -210,8 +225,11 @@ export function useSearchAction({ state, onCacheUpdate, onUrlUpdate }: UseSearch
     const cancelSearch = useCallback(() => {
         if (abortControllerRef.current) {
             abortControllerRef.current.abort();
+            abortControllerRef.current = null;
         }
-    }, []);
+        setLoading(false);
+        setLoadingMore(false);
+    }, [setLoading, setLoadingMore]);
 
     return { performSearch, loadMore, cancelSearch };
 }
