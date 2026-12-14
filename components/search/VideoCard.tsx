@@ -6,7 +6,6 @@ import Image from 'next/image';
 import { Card } from '@/components/ui/Card';
 import { Badge } from '@/components/ui/Badge';
 import { Icons } from '@/components/ui/Icon';
-import { LatencyBadge } from '@/components/ui/LatencyBadge';
 import { FavoriteButton } from '@/components/favorites/FavoriteButton';
 
 import { Video } from '@/lib/types';
@@ -29,10 +28,8 @@ export const VideoCard = memo<VideoCardProps>(({
     cardId,
     isActive,
     onCardClick,
-    isPremium = false,
-    latencies = {}
+    isPremium = false
 }) => {
-    const displayLatency = latencies[video.source] ?? video.latency;
     return (
         <div
             style={{
@@ -103,10 +100,6 @@ export const VideoCard = memo<VideoCardProps>(({
                                     </Badge>
                                 )}
                             </div>
-
-                            {displayLatency !== undefined && (
-                                <LatencyBadge latency={displayLatency} className="flex-shrink-0" />
-                            )}
                         </div>
 
                         {/* Favorite Button - Top Right */}
