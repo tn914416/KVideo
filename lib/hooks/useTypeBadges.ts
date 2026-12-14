@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useMemo, useCallback } from 'react';
 import type { TypeBadge } from '@/lib/types';
+import { normalizeZh } from '@/lib/utils/zh-convert';
 
 /**
  * Custom hook to automatically collect and track type badges from video results
@@ -18,7 +19,8 @@ import type { TypeBadge } from '@/lib/types';
 // Normalize type names to merge near-duplicates
 function normalizeTypeName(type: string): string {
   // Collapse whitespace and trim
-  let t = type.replace(/\s+/g, '').trim();
+  // Canonical Simplified form merges 繁/簡 variants (懸疑片 / 悬疑片)
+  let t = normalizeZh(type.replace(/\s+/g, ''));
   // Apply NFC unicode normalization
   t = t.normalize('NFC');
   // Remove trailing 片/剧/类 suffix for grouping (e.g., "动作片" → "动作", "喜剧片" → "喜剧")
