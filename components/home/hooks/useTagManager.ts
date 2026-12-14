@@ -4,6 +4,24 @@ import { arrayMove } from '@dnd-kit/sortable';
 
 const DEFAULT_TAG = { id: 'popular', label: '热门', value: '热门' };
 
+// Genre tags merged into the single tag list (no separate genre row,
+// so 恐怖/悬疑/动作 etc. never appear twice on the homepage).
+export const GENRE_TAG_VALUES = ['恐怖','悬疑','动作','喜剧','爱情','科幻','犯罪','动画','战争','纪录片'];
+
+export function mergeGenreTags(tags: any[]): any[] {
+    const seen = new Set<string>();
+    const deduped = tags.filter(t => {
+        const key = String(t.value ?? t.label ?? '').trim();
+        if (!key || seen.has(key)) return false;
+        seen.add(key);
+        return true;
+    });
+    for (const value of GENRE_TAG_VALUES) {
+        if (!seen.has(value)) deduped.push({ id: `tag_${value}`, label: value, value });
+    }
+    return deduped;
+}
+
 const STORAGE_KEY_PREFIX = 'kvideo_custom_tags_';
 
 export function useTagManager() {
@@ -32,7 +50,7 @@ export function useTagManager() {
             const saved = localStorage.getItem(storageKey);
             if (saved) {
                 try {
-                    setTags(JSON.parse(saved));
+                    setTags(mergeGenreTags(JSON.parse(saved)));
                     return;
                 } catch (e) {
                     console.error('Failed to parse saved tags', e);
@@ -56,15 +74,15 @@ export function useTagManager() {
                         mappedTags.unshift(DEFAULT_TAG);
                     }
 
-                    setTags(mappedTags);
+                    setTags(mergeGenreTags(mappedTags));
                     // Also save to localStorage to avoid repeated fetches if desired
                     // Actually, let's just keep them in memory for now unless they customize
                 } else {
-                    setTags([DEFAULT_TAG]);
+                    setTags(mergeGenreTags([DEFAULT_TAG]));
                 }
             } catch (error) {
                 console.error('Fetch tags error:', error);
-                setTags([DEFAULT_TAG]);
+                setTags(mergeGenreTags([DEFAULT_TAG]));
             } finally {
                 setIsLoadingTags(false);
             }
@@ -114,12 +132,12 @@ export function useTagManager() {
                 if (!mappedTags.some((t: any) => t.value === '热门')) {
                     mappedTags.unshift(DEFAULT_TAG);
                 }
-                setTags(mappedTags);
+                setTags(mergeGenreTags(mappedTags));
             } else {
-                setTags([DEFAULT_TAG]);
+                setTags(mergeGenreTags([DEFAULT_TAG]));
             }
         } catch (error) {
-            setTags([DEFAULT_TAG]);
+            setTags(mergeGenreTags([DEFAULT_TAG]));
         } finally {
             setIsLoadingTags(false);
         }
