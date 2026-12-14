@@ -8,6 +8,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { Card } from '@/components/ui/Card';
 import { Icons } from '@/components/ui/Icon';
+import { toTaiwanTitle } from '@/lib/utils/tw-title';
 
 interface DoubanMovie {
   id: string;
@@ -88,7 +89,7 @@ export const MovieCard = memo(function MovieCard({ movie, onMovieClick }: MovieC
         </div>
         <div className="pt-3">
           <h3 className="font-semibold text-sm text-center text-[var(--text-color)] line-clamp-2 group-hover:text-[var(--accent-color)] transition-colors">
-            {movie.title}
+            {toTaiwanTitle(movie.title)}
           </h3>
         </div>
       </Card>
