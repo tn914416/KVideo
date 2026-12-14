@@ -41,12 +41,12 @@ export const LanguageBadges = memo(function LanguageBadges({
         <div className="flex items-center gap-2 shrink-0 pt-1">
           <Icons.Languages size={16} className="text-[var(--accent-color)]" />
           <span className="text-sm font-semibold text-[var(--text-color)]">
-            语言标签 ({badges.length}):
+            語系 ({badges.length}):
           </span>
         </div>
 
         {/* Desktop: flex wrap, Mobile: horizontal scroll */}
-        <div className="hidden md:flex md:flex-1 -mx-1 px-1">
+        <div className="hidden md:flex md:flex-1 min-w-0 -mx-1 px-1">
           <div className="flex items-center gap-2 flex-wrap p-1">
             {badges.map((badge) => (
               <TypeBadgeItem
@@ -60,7 +60,7 @@ export const LanguageBadges = memo(function LanguageBadges({
           </div>
         </div>
 
-        <div className="flex md:hidden flex-1 -mx-1 px-1 overflow-hidden">
+        <div className="flex md:hidden flex-1 min-w-0 -mx-1 px-1 overflow-hidden">
           <div className="flex items-center gap-2 overflow-x-auto pb-2 scrollbar-hide snap-x snap-mandatory">
             {badges.map((badge) => (
               <TypeBadgeItem
