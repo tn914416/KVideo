@@ -14,23 +14,24 @@ import { usePopularMovies } from './hooks/usePopularMovies';
 import { usePersonalizedRecommendations } from './hooks/usePersonalizedRecommendations';
 
 interface PopularFeaturesProps {
-  onSearch?: (query: string) => void;
+  onSearch?: (query: string, initialYears?: string[]) => void;
 }
 
-// Genre quick-filter chips. label is Traditional for display,
-// value is the Simplified Douban tag sent to the recommend API.
-const GENRE_FILTERS = [
-  { label: '恐怖', value: '恐怖' },
-  { label: '懸疑', value: '悬疑' },
-  { label: '動作', value: '动作' },
-  { label: '喜劇', value: '喜剧' },
-  { label: '愛情', value: '爱情' },
-  { label: '科幻', value: '科幻' },
-  { label: '犯罪', value: '犯罪' },
-  { label: '動畫', value: '动画' },
-  { label: '戰爭', value: '战争' },
-  { label: '紀錄片', value: '纪录片' },
+// Year quick-search chips: last 10 years + earlier.
+// Clicking searches the year as keyword and preselects the
+// search-results year filter, so results are really that year.
+const CURRENT_YEAR = new Date().getFullYear();
+const YEAR_FILTERS = [
+  ...Array.from({ length: 10 }, (_, i) => String(CURRENT_YEAR - i)),
+  '更早',
 ];
+export function yearSearchParams(chip: string): { query: string; years: string[] } {
+  if (chip === '更早') {
+    const years = Array.from({ length: 36 }, (_, i) => String(CURRENT_YEAR - 10 - i));
+    return { query: '经典', years };
+  }
+  return { query: chip, years: [chip] };
+}
 
 export function PopularFeatures({ onSearch }: PopularFeaturesProps) {
   const {
@@ -49,7 +50,6 @@ export function PopularFeatures({ onSearch }: PopularFeaturesProps) {
     handleDeleteTag,
     handleRestoreDefaults,
     handleDragEnd,
-    handleSelectGenre,
     isLoadingTags,
   } = useTagManager();
 
@@ -126,40 +126,33 @@ export function PopularFeatures({ onSearch }: PopularFeaturesProps) {
               className={`relative z-10 py-2.5 text-sm font-bold transition-colors duration-300 cursor-pointer flex justify-center items-center ${contentType === 'movie' ? 'text-white' : 'text-[var(--text-color-secondary)] hover:text-[var(--text-color)]'
                 }`}
             >
-              电影
+              電影
             </button>
             <button
               onClick={() => setContentType('tv')}
               className={`relative z-10 py-2.5 text-sm font-bold transition-colors duration-300 cursor-pointer flex justify-center items-center ${contentType === 'tv' ? 'text-white' : 'text-[var(--text-color-secondary)] hover:text-[var(--text-color)]'
                 }`}
             >
-              电视剧
+              電視劇
             </button>
           </div>
         </div>
       )}
 
-      {/* Genre quick filters */}
+      {/* Year quick search */}
       {!effectiveRecommendSelected && (
         <div className="mb-6 -mx-1 px-1 overflow-hidden">
           <div className="flex items-center gap-2 overflow-x-auto pb-2 scrollbar-hide snap-x md:flex-wrap md:overflow-visible">
-            <span className="text-sm font-semibold text-[var(--text-color)] shrink-0">類型</span>
-            {GENRE_FILTERS.map((genre) => {
-              const isActive = tags.find(t => t.id === selectedTag)?.value === genre.value;
-              return (
-                <button
-                  key={genre.value}
-                  onClick={() => handleSelectGenre(genre.value)}
-                  className={`shrink-0 snap-start min-h-[44px] px-4 py-2 rounded-full text-sm font-semibold transition-colors cursor-pointer border ${
-                    isActive
-                      ? 'bg-[var(--accent-color)] text-white border-transparent'
-                      : 'bg-[var(--glass-bg)] text-[var(--text-color-secondary)] border-[var(--glass-border)] hover:text-[var(--text-color)]'
-                  }`}
-                >
-                  {genre.label}
-                </button>
-              );
-            })}
+            <span className="text-sm font-semibold text-[var(--text-color)] shrink-0">年份</span>
+            {YEAR_FILTERS.map((year) => (
+              <button
+                key={year}
+                onClick={() => { const s = yearSearchParams(year); onSearch?.(s.query, s.years); }}
+                className="shrink-0 snap-start min-h-[44px] px-4 py-2 rounded-full text-sm font-semibold transition-colors cursor-pointer border bg-[var(--glass-bg)] text-[var(--text-color-secondary)] border-[var(--glass-border)] hover:text-[var(--text-color)]"
+              >
+                {year}
+              </button>
+            ))}
           </div>
         </div>
       )}
@@ -180,7 +173,7 @@ export function PopularFeatures({ onSearch }: PopularFeaturesProps) {
         onJustAddedTagHandled={() => setJustAddedTag(false)}
         isLoadingTags={isLoadingTags}
         recommendTag={hasHistory ? {
-          label: '为你推荐',
+          label: '為你推薦',
           isSelected: effectiveRecommendSelected,
           onSelect: handleRecommendSelect,
         } : undefined}
