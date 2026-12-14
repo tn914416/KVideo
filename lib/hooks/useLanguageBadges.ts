@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useMemo, useCallback } from 'react';
 import type { LanguageBadge } from '@/lib/types';
-import { normalizeZh } from '@/lib/utils/zh-convert';
+import { normalizeZh, toTraditional } from '@/lib/utils/zh-convert';
 
 /**
  * Custom hook to collect and filter by vod_lang values from video results
@@ -22,7 +22,7 @@ export function useLanguageBadges<T extends { vod_lang?: string }>(videos: T[]) 
         const key = normalizeZh(lang);
         const existing = langMap.get(key);
         if (existing) existing.count++;
-        else langMap.set(key, { display: lang, count: 1 });
+        else langMap.set(key, { display: toTraditional(lang), count: 1 });
       }
     });
 
