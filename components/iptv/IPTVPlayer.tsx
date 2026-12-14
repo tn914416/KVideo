@@ -8,6 +8,7 @@
  */
 
 import { useRef, useEffect, useState, useCallback, useMemo, useTransition } from 'react';
+import { normalizeZh } from '@/lib/utils/zh-convert';
 import Hls from 'hls.js';
 import { Icons } from '@/components/ui/Icon';
 import type { M3UChannel } from '@/lib/utils/m3u-parser';
@@ -472,14 +473,14 @@ export function IPTVPlayer({ channel, onClose, channels, onChannelChange, channe
   // Debounce search with useTransition for non-blocking rendering
   useEffect(() => {
     const timer = setTimeout(() => {
-      const q = sidebarSearch.toLowerCase().trim();
+      const q = normalizeZh(sidebarSearch);
       if (!q) {
         setFilteredResults([]);
         setSidebarVisibleCount(50);
         return;
       }
       startSearchTransition(() => {
-        const results = channels.filter(ch => ch.name.toLowerCase().includes(q));
+        const results = channels.filter(ch => normalizeZh(ch.name).includes(q));
         setFilteredResults(results);
         setSidebarVisibleCount(50);
       });
