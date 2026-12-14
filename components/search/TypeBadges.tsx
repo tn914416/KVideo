@@ -43,7 +43,7 @@ export const TypeBadges = memo(function TypeBadges({
         <div className="flex items-center gap-2 shrink-0 pt-1">
           <Icons.Tag size={16} className="text-[var(--accent-color)]" />
           <span className="text-sm font-semibold text-[var(--text-color)]">
-            分类标签 ({badges.length}):
+            類型 ({badges.length}):
           </span>
         </div>
 
