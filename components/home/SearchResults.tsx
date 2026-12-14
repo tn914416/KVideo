@@ -17,6 +17,7 @@ interface SearchResultsProps {
     loading: boolean;
     isPremium?: boolean;
     latencies?: Record<string, number>;
+    initialYears?: string[];
 }
 
 export function SearchResults({
@@ -25,6 +26,7 @@ export function SearchResults({
     loading,
     isPremium = false,
     latencies = {},
+    initialYears = [],
 }: SearchResultsProps) {
     // Source badges hook - filters by video source
     const {
@@ -58,7 +60,7 @@ export function SearchResults({
         selectedYears,
         filteredVideos: finalFilteredVideos,
         toggleYear,
-    } = useYearBadges(langFilteredVideos);
+    } = useYearBadges(langFilteredVideos, initialYears);
 
     if (results.length === 0 && !loading) return null;
 
@@ -76,6 +78,16 @@ export function SearchResults({
                     sources={availableSources}
                     selectedSources={selectedSources}
                     onToggleSource={toggleSource}
+                    className="mb-6"
+                />
+            )}
+
+            {/* Year Badges - Auto-collected from search results */}
+            {yearBadges.length > 0 && (
+                <YearBadges
+                    badges={yearBadges}
+                    selectedYears={selectedYears}
+                    onToggleYear={toggleYear}
                     className="mb-6"
                 />
             )}
@@ -100,15 +112,6 @@ export function SearchResults({
                 />
             )}
 
-            {/* Year Badges - Auto-collected from search results */}
-            {yearBadges.length > 0 && (
-                <YearBadges
-                    badges={yearBadges}
-                    selectedYears={selectedYears}
-                    onToggleYear={toggleYear}
-                    className="mb-6"
-                />
-            )}
 
             {/* Display filtered videos (source, type, language and year filters applied) */}
             <VideoGrid
