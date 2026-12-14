@@ -22,6 +22,7 @@ function HomePage() {
     totalSources,
     handleSearch,
     handleReset,
+    cancelSearch,
   } = useHomePage();
 
   // Real-time latency pinging
@@ -55,6 +56,7 @@ function HomePage() {
           onSearch={(q: string) => handleSearchWithYears(q)}
           onClear={() => { setInitialYears([]); handleReset(); }}
           isLoading={loading}
+          onCancel={cancelSearch}
           initialQuery={query}
           currentSource=""
           checkedSources={completedSources}
