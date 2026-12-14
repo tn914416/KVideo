@@ -15,6 +15,7 @@ import { LatencyBadge } from '@/components/ui/LatencyBadge';
 import { FavoriteButton } from '@/components/favorites/FavoriteButton';
 import { Video } from '@/lib/types';
 import { parseVideoTitle } from '@/lib/utils/video';
+import { toTaiwanTitle } from '@/lib/utils/tw-title';
 
 export interface GroupedVideo {
     /** Representative video (lowest latency) */
@@ -198,7 +199,7 @@ export const VideoGroupCard = memo<VideoGroupCardProps>(({
                             return (
                                 <>
                                     <h4 className="font-semibold text-sm text-[var(--text-color)] line-clamp-2 min-h-[2.5rem] mb-1">
-                                        {cleanTitle}
+                                        {toTaiwanTitle(cleanTitle)}
                                     </h4>
                                     {displayQuality && (
                                         <p className="text-xs text-[var(--text-color-secondary)] font-medium">
