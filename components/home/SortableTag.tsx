@@ -3,6 +3,7 @@
 import { Icons } from '@/components/ui/Icon';
 import { useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
+import { toTraditional } from '@/lib/utils/zh-convert';
 
 export interface Tag {
     id: string;
@@ -60,7 +61,7 @@ export function SortableTag({
                         }
           `}
                 >
-                    {tag.label}
+                    {toTraditional(tag.label)}
                 </button>
                 {showTagManager && (
                     <button
