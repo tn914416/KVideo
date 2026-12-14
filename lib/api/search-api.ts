@@ -5,6 +5,7 @@ import type {
 } from '@/lib/types';
 import { fetchWithTimeout, withRetry } from './http-utils';
 import { queryVariants } from '@/lib/utils/zh-convert';
+import { titleQueryExpansions } from '@/lib/utils/tw-title';
 /**
  * Search videos from a single source with one exact query string
  */
@@ -77,7 +78,10 @@ async function searchVideosBySource(
     source: VideoSource,
     page: number = 1
 ): Promise<{ results: VideoItem[]; source: string; responseTime: number; pagecount: number }> {
-    const variants = queryVariants(query);
+    const variants = [...new Set([
+        ...queryVariants(query),
+        ...titleQueryExpansions(query).flatMap(q => queryVariants(q)),
+    ])];
     if (variants.length === 1) {
         return fetchSourcePage(variants[0], source, page);
     }
