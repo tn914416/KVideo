@@ -10,6 +10,7 @@ import { PosterImage } from './PosterImage';
 import { FavoriteButton } from '@/components/favorites/FavoriteButton';
 import { getSourceName } from '@/lib/utils/source-names';
 import type { VideoHistoryItem } from '@/lib/types';
+import { toTaiwanTitle } from '@/lib/utils/tw-title';
 
 interface HistoryItemProps {
   item: VideoHistoryItem;
@@ -75,7 +76,7 @@ export function HistoryItem({ item, onRemove, isPremium = false }: HistoryItemPr
           {/* Info */}
           <div className="flex-1 min-w-0">
             <h3 className="text-sm font-medium text-[var(--text-color)] truncate group-hover:text-[var(--accent-color)] transition-colors mb-1">
-              {item.title}
+              {toTaiwanTitle(item.title)}
             </h3>
             {episodeText && (
               <p className="text-xs text-[var(--text-color-secondary)] mb-1">
