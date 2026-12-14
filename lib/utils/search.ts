@@ -12,6 +12,9 @@ import { titleQueryExpansions, toTaiwanTitle } from '@/lib/utils/tw-title';
  * This filters out irrelevant results
  */
 export function hasMinimumMatch(title: string, query: string): boolean {
+  // Year keyword search (homepage year chips): don't filter by title,
+  // the year filter narrows results to that year.
+  if (/^\d{4}$/.test(query.trim())) return true;
   const normalizedTitle = normalizeZh(title);
   const normalizedQuery = normalizeZh(query);
   // Taiwan/mainland title equivalents count as a match
@@ -125,6 +128,9 @@ export function calculateRelevanceScore(item: VideoItem, query: string): number 
       score += 20;
     }
   }
+
+  // Year keyword search: exact vod_year match ranks first
+  if (/^\d{4}$/.test(normalizedQuery) && item.vod_year?.trim() === normalizedQuery) score += 500;
 
   // 9. Recent year bonus (favor newer content)
   const currentYear = new Date().getFullYear();
