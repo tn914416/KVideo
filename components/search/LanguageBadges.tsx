@@ -83,7 +83,7 @@ export const LanguageBadges = memo(function LanguageBadges({
                      flex items-center gap-1 transition-colors"
           >
             <Icons.X size={12} />
-            清除筛选 ({selectedLangs.size})
+            清除篩選 ({selectedLangs.size})
           </button>
         </div>
       )}
