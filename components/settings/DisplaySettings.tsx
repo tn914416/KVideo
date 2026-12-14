@@ -65,9 +65,9 @@ export function DisplaySettings({
 
             {/* Search Display Mode */}
             <div>
-                <h3 className="font-medium text-[var(--text-color)] mb-2">搜索结果显示方式</h3>
+                <h3 className="font-medium text-[var(--text-color)] mb-2">搜尋結果顯示方式</h3>
                 <p className="text-sm text-[var(--text-color-secondary)] mb-4">
-                    选择搜索结果的展示模式
+                    同片多來源預設合併成一張卡，點進去選來源播放
                 </p>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <button
@@ -77,8 +77,8 @@ export function DisplaySettings({
                             : 'bg-[var(--glass-bg)] border-[var(--glass-border)] text-[var(--text-color)] hover:bg-[color-mix(in_srgb,var(--accent-color)_10%,transparent)]'
                             }`}
                     >
-                        <div className="font-semibold">默认显示</div>
-                        <div className="text-sm opacity-80 mt-1">每个源的结果单独显示</div>
+                        <div className="font-semibold">每個來源分開顯示</div>
+                        <div className="text-sm opacity-80 mt-1">每個來源的結果各自一張卡</div>
                     </button>
                     <button
                         onClick={() => onSearchDisplayModeChange('grouped')}
@@ -87,8 +87,8 @@ export function DisplaySettings({
                             : 'bg-[var(--glass-bg)] border-[var(--glass-border)] text-[var(--text-color)] hover:bg-[color-mix(in_srgb,var(--accent-color)_10%,transparent)]'
                             }`}
                     >
-                        <div className="font-semibold">合并同名源</div>
-                        <div className="text-sm opacity-80 mt-1">相同名称的视频合并为一个卡片</div>
+                        <div className="font-semibold">合併同片來源（預設）</div>
+                        <div className="text-sm opacity-80 mt-1">同片名同年份合併為一張卡，顯示來源數</div>
                     </button>
                 </div>
             </div>
