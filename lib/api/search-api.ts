@@ -68,53 +68,65 @@ async function fetchSourcePage(
 
 
 /**
- * Search one source with every script variant of the query
- * (original / Simplified / Traditional) in parallel and merge,
- * deduping by vod_id. Sources are mostly Simplified, so a
- * Traditional query must also be sent in Simplified (and vice versa).
+ * Search one source, sending the query exactly as entered first.
+ * Script variants (Simplified / Traditional) and Taiwan/Mainland
+ * title expansions are only sent afterwards, one at a time, while
+ * the merged result set is still empty or very small. This keeps
+ * Traditional queries able to reach mostly-Simplified sources (and
+ * 玩命關頭 able to reach 速度与激情) without doubling the request
+ * load on every one of the ~56 sources when the original query
+ * already works.
  */
+const ENOUGH_RESULTS = 3;
+
 async function searchVideosBySource(
     query: string,
     source: VideoSource,
     page: number = 1
 ): Promise<{ results: VideoItem[]; source: string; responseTime: number; pagecount: number }> {
-    const variants = [...new Set([
-        ...queryVariants(query),
-        ...titleQueryExpansions(query).flatMap(q => queryVariants(q)),
-    ])];
-    if (variants.length === 1) {
-        return fetchSourcePage(variants[0], source, page);
-    }
+    const original = query.trim();
+    // Title expansions first (most likely to unlock a source that
+    // uses the other region's title), then script variants.
+    const fallbacks = [...new Set([
+        ...titleQueryExpansions(original).flatMap(q => queryVariants(q)),
+        ...queryVariants(original).slice(1),
+    ])].filter(variant => variant !== original);
 
-    const settled = await Promise.allSettled(
-        variants.map(variant => fetchSourcePage(variant, source, page))
-    );
-    const fulfilled = settled.filter(
-        (r): r is PromiseFulfilledResult<Awaited<ReturnType<typeof fetchSourcePage>>> =>
-            r.status === 'fulfilled'
-    );
-    if (fulfilled.length === 0) {
-        // Every variant failed: surface the first error as before.
-        throw (settled[0] as PromiseRejectedResult).reason;
-    }
-
+    const startTime = Date.now();
     const seen = new Set<string>();
     const results: VideoItem[] = [];
-    for (const { value } of fulfilled) {
-        for (const item of value.results) {
-            const key = String(item.vod_id);
-            if (!seen.has(key)) {
-                seen.add(key);
-                results.push(item);
+    let pagecount = 1;
+    let succeeded = false;
+    let firstError: unknown;
+
+    for (const variant of [original, ...fallbacks]) {
+        if (succeeded && results.length >= ENOUGH_RESULTS) break;
+        try {
+            const value = await fetchSourcePage(variant, source, page);
+            succeeded = true;
+            pagecount = Math.max(pagecount, value.pagecount);
+            for (const item of value.results) {
+                const key = String(item.vod_id);
+                if (!seen.has(key)) {
+                    seen.add(key);
+                    results.push(item);
+                }
             }
+        } catch (error) {
+            firstError ??= error;
         }
+    }
+
+    if (!succeeded) {
+        // Every variant failed: surface the first error as before.
+        throw firstError;
     }
 
     return {
         results,
         source: source.id,
-        responseTime: Math.max(...fulfilled.map(r => r.value.responseTime)),
-        pagecount: Math.max(...fulfilled.map(r => r.value.pagecount)),
+        responseTime: Date.now() - startTime,
+        pagecount,
     };
 }
 
