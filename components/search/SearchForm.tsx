@@ -6,6 +6,7 @@ import { SearchBox } from './SearchBox';
 interface SearchFormProps {
   onSearch: (query: string) => void;
   onClear?: () => void;
+  onCancel?: () => void;
   isLoading: boolean;
   initialQuery?: string;
   currentSource?: string;
@@ -18,6 +19,7 @@ interface SearchFormProps {
 export function SearchForm({
   onSearch,
   onClear,
+  onCancel,
   isLoading,
   initialQuery = '',
   currentSource = '',
@@ -44,6 +46,15 @@ export function SearchForm({
             checkedSources={checkedSources}
             totalSources={totalSources}
           />
+          {onCancel && (
+            <button
+              type="button"
+              onClick={onCancel}
+              className="mt-2 mx-auto block min-h-[44px] px-5 py-2 rounded-full text-sm font-semibold border border-[var(--glass-border)] bg-[var(--glass-bg)] text-[var(--text-color-secondary)] hover:text-[var(--text-color)] cursor-pointer"
+            >
+              停止搜尋
+            </button>
+          )}
         </div>
       )}
     </div>
