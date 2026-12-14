@@ -1,82 +1,95 @@
 /**
  * Parallel Streaming Search API Route
- * Searches all sources in parallel and streams results immediately as they arrive
- * No waiting - results flow in real-time
+ * Searches sources with bounded concurrency and streams results as they arrive.
+ *
+ * Bounds (year queries like wd=2025 match huge catalogues, so an
+ * unbounded "fetch every page of every source" never finishes):
+ * - at most CONCURRENCY sources in flight at once
+ * - per-source deadline; slow sources are skipped, not waited on
+ * - only the first MAX_PAGES pages per source on the initial search
+ *   (load-more requests fetch exactly the requested page)
+ * - stop streaming once MAX_VIDEOS results have been sent
+ * - client disconnect (cancel button / new search) stops the work
  */
 
 import { NextRequest } from 'next/server';
 import { searchVideos } from '@/lib/api/client';
-import { getSourceById } from '@/lib/api/video-sources';
 import { getSourceName } from '@/lib/utils/source-names';
 
 export const runtime = 'edge';
 
+const CONCURRENCY = 12;
+const SOURCE_DEADLINE_MS = 9000;
+const MAX_PAGES = 3;
+const MAX_VIDEOS = 800;
+
+function withDeadline<T>(promise: Promise<T>, ms: number): Promise<T> {
+  return Promise.race([
+    promise,
+    new Promise<never>((_, reject) =>
+      setTimeout(() => reject(new Error('source deadline')), ms)
+    ),
+  ]);
+}
+
 export async function POST(request: NextRequest) {
   const encoder = new TextEncoder();
+  let cancelled = false;
+  request.signal.addEventListener('abort', () => { cancelled = true; });
 
   const stream = new ReadableStream({
     async start(controller) {
+      const send = (payload: unknown) => {
+        if (cancelled) return;
+        try {
+          controller.enqueue(encoder.encode(`data: ${JSON.stringify(payload)}\n\n`));
+        } catch {
+          cancelled = true;
+        }
+      };
+
       try {
         const body = await request.json();
         const { query, sources: sourceConfigs, page = 1 } = body;
 
-        // Validate input
         if (!query || typeof query !== 'string' || query.trim().length === 0) {
-          controller.enqueue(encoder.encode(`data: ${JSON.stringify({
-            type: 'error',
-            message: 'Invalid query'
-          })}\n\n`));
+          send({ type: 'error', message: 'Invalid query' });
           controller.close();
           return;
         }
 
-        // Use provided sources or fallback to empty (client should provide them)
-        const sources = Array.isArray(sourceConfigs) && sourceConfigs.length > 0
-          ? sourceConfigs
-          : [];
-
+        const sources = Array.isArray(sourceConfigs) ? sourceConfigs : [];
         if (sources.length === 0) {
-          controller.enqueue(encoder.encode(`data: ${JSON.stringify({
-            type: 'error',
-            message: 'No valid sources provided'
-          })}\n\n`));
+          send({ type: 'error', message: 'No valid sources provided' });
           controller.close();
           return;
         }
 
-        // Send initial status
-        controller.enqueue(encoder.encode(`data: ${JSON.stringify({
-          type: 'start',
-          totalSources: sources.length
-        })}\n\n`));
+        const requestedPage = Math.max(1, Number(page) || 1);
+        send({ type: 'start', totalSources: sources.length });
 
-
-
-        // Track progress
         let completedSources = 0;
         let totalVideosFound = 0;
         let maxPageCount = 1;
 
-        // Search all sources in PARALLEL - don't wait for all to finish
-        const searchPromises = sources.map(async (source: any) => {
-          const startTime = performance.now(); // Track start time
+        const searchSource = async (source: any) => {
+          const startTime = performance.now();
           try {
+            const first = await withDeadline(
+              searchVideos(query.trim(), [source], requestedPage),
+              SOURCE_DEADLINE_MS
+            );
+            const latency = Math.round(performance.now() - startTime);
+            const pagecount = first[0]?.pagecount ?? 1;
+            maxPageCount = Math.max(maxPageCount, pagecount);
 
-            // Search page 1 for this source
-            const result = await searchVideos(query.trim(), [source], 1);
-            const endTime = performance.now(); // Track end time
-            const latency = Math.round(endTime - startTime); // Calculate latency in ms
-            const videos = result[0]?.results || [];
-            const pagecount = result[0]?.pagecount ?? 1;
-
-            completedSources++;
-            totalVideosFound += videos.length;
-
-            // Stream page 1 videos immediately
-            if (videos.length > 0) {
-              controller.enqueue(encoder.encode(`data: ${JSON.stringify({
+            const emit = (videos: any[]) => {
+              if (videos.length === 0 || totalVideosFound >= MAX_VIDEOS) return;
+              const slice = videos.slice(0, MAX_VIDEOS - totalVideosFound);
+              totalVideosFound += slice.length;
+              send({
                 type: 'videos',
-                videos: videos.map((video: any) => ({
+                videos: slice.map((video: any) => ({
                   ...video,
                   sourceDisplayName: getSourceName(source.id),
                   latency,
@@ -85,98 +98,78 @@ export async function POST(request: NextRequest) {
                 completedSources,
                 totalSources: sources.length,
                 latency,
-              })}\n\n`));
-            }
-
-            // Send progress update for page 1
-            controller.enqueue(encoder.encode(`data: ${JSON.stringify({
-              type: 'progress',
-              completedSources,
-              totalSources: sources.length,
-              totalVideosFound
-            })}\n\n`));
-
-            // Auto-fetch remaining pages if pagecount > 1
-            if (pagecount > 1) {
-              const remainingPages = Array.from({ length: pagecount - 1 }, (_, i) => i + 2);
-              const pagePromises = remainingPages.map(async (pg) => {
-                try {
-                  const pageResult = await searchVideos(query.trim(), [source], pg);
-                  const pageVideos = pageResult[0]?.results || [];
-
-                  totalVideosFound += pageVideos.length;
-
-                  if (pageVideos.length > 0) {
-                    controller.enqueue(encoder.encode(`data: ${JSON.stringify({
-                      type: 'videos',
-                      videos: pageVideos.map((video: any) => ({
-                        ...video,
-                        sourceDisplayName: getSourceName(source.id),
-                        latency,
-                      })),
-                      source: source.id,
-                      completedSources,
-                      totalSources: sources.length,
-                      latency,
-                    })}\n\n`));
-                  }
-
-                  // Progress update for each additional page
-                  controller.enqueue(encoder.encode(`data: ${JSON.stringify({
-                    type: 'progress',
-                    completedSources,
-                    totalSources: sources.length,
-                    totalVideosFound
-                  })}\n\n`));
-
-                } catch (pageError) {
-                  console.error(`[Search Parallel] Source ${source.id} page ${pg} failed:`, pageError);
-                }
+                pagecount,
               });
+            };
 
-              await Promise.all(pagePromises);
+            emit(first[0]?.results || []);
+
+            // Initial search: a couple of extra pages at most, sequentially,
+            // and only while we still need results. Load-more (page > 1)
+            // fetches exactly that page.
+            if (requestedPage === 1 && pagecount > 1) {
+              const lastPage = Math.min(pagecount, MAX_PAGES);
+              for (let pg = 2; pg <= lastPage; pg++) {
+                if (cancelled || totalVideosFound >= MAX_VIDEOS) break;
+                const remaining = SOURCE_DEADLINE_MS - (performance.now() - startTime);
+                if (remaining <= 0) break;
+                try {
+                  const pageResult = await withDeadline(
+                    searchVideos(query.trim(), [source], pg),
+                    remaining
+                  );
+                  emit(pageResult[0]?.results || []);
+                } catch {
+                  break; // slow/failed extra page: keep what we have
+                }
+              }
             }
-
           } catch (error) {
-            const endTime = performance.now();
-            const latency = Math.round(endTime - startTime);
-            // Log error but continue with other sources
-            console.error(`[Search Parallel] Source ${source.id} failed after ${latency}ms:`, error);
+            console.error(`[Search Parallel] Source ${source.id} failed/skipped:`, error);
+          } finally {
             completedSources++;
-
-            controller.enqueue(encoder.encode(`data: ${JSON.stringify({
+            send({
               type: 'progress',
               completedSources,
               totalSources: sources.length,
-              totalVideosFound
-            })}\n\n`));
+              totalVideosFound,
+            });
           }
-        });
+        };
 
-        // Wait for all sources to complete
-        await Promise.all(searchPromises);
+        // Bounded-concurrency worker pool
+        let nextIndex = 0;
+        const workers = Array.from(
+          { length: Math.min(CONCURRENCY, sources.length) },
+          async () => {
+            while (!cancelled && totalVideosFound < MAX_VIDEOS) {
+              const index = nextIndex++;
+              if (index >= sources.length) return;
+              await searchSource(sources[index]);
+            }
+          }
+        );
+        await Promise.all(workers);
 
-
-
-        // Send completion signal
-        controller.enqueue(encoder.encode(`data: ${JSON.stringify({
+        send({
           type: 'complete',
           totalVideosFound,
           totalSources: sources.length,
-          maxPageCount
-        })}\n\n`));
-
-        controller.close();
-
+          maxPageCount,
+        });
+        try { controller.close(); } catch { /* already closed */ }
       } catch (error) {
         console.error('Search error:', error);
-        controller.enqueue(encoder.encode(`data: ${JSON.stringify({
+        send({
           type: 'error',
-          message: error instanceof Error ? error.message : 'Unknown error'
-        })}\n\n`));
-        controller.close();
+          message: error instanceof Error ? error.message : 'Unknown error',
+        });
+        try { controller.close(); } catch { /* already closed */ }
       }
-    }
+    },
+    cancel() {
+      cancelled = true;
+    },
   });
 
   return new Response(stream, {
@@ -187,5 +180,3 @@ export async function POST(request: NextRequest) {
     },
   });
 }
-
-
