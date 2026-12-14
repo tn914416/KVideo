@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useMemo, useCallback } from 'react';
 import type { LanguageBadge } from '@/lib/types';
+import { normalizeZh } from '@/lib/utils/zh-convert';
 
 /**
  * Custom hook to collect and filter by vod_lang values from video results
@@ -12,17 +13,21 @@ export function useLanguageBadges<T extends { vod_lang?: string }>(videos: T[]) 
 
   // Collect and count language badges from videos
   const languageBadges = useMemo<LanguageBadge[]>(() => {
-    const langMap = new Map<string, number>();
+    // Merge Traditional/Simplified variants (國語 / 国语) into one badge
+    const langMap = new Map<string, { display: string; count: number }>();
 
     videos.forEach(video => {
       if (video.vod_lang && video.vod_lang.trim()) {
         const lang = video.vod_lang.trim();
-        langMap.set(lang, (langMap.get(lang) || 0) + 1);
+        const key = normalizeZh(lang);
+        const existing = langMap.get(key);
+        if (existing) existing.count++;
+        else langMap.set(key, { display: lang, count: 1 });
       }
     });
 
-    return Array.from(langMap.entries())
-      .map(([lang, count]) => ({ lang, count }))
+    return Array.from(langMap.values())
+      .map(({ display, count }) => ({ lang: display, count }))
       .sort((a, b) => b.count - a.count);
   }, [videos]);
 
@@ -32,8 +37,11 @@ export function useLanguageBadges<T extends { vod_lang?: string }>(videos: T[]) 
       return videos;
     }
 
+    const normalizedSelected = new Set(
+      Array.from(selectedLangs).map(normalizeZh)
+    );
     return videos.filter(video =>
-      video.vod_lang && selectedLangs.has(video.vod_lang.trim())
+      video.vod_lang && normalizedSelected.has(normalizeZh(video.vod_lang))
     );
   }, [videos, selectedLangs]);
 
