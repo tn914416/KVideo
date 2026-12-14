@@ -3,10 +3,12 @@ import { ResultsHeader } from '@/components/search/ResultsHeader';
 import { SourceBadges } from '@/components/search/SourceBadges';
 import { TypeBadges } from '@/components/search/TypeBadges';
 import { LanguageBadges } from '@/components/search/LanguageBadges';
+import { YearBadges } from '@/components/search/YearBadges';
 import { VideoGrid } from '@/components/search/VideoGrid';
 import { useSourceBadges } from '@/lib/hooks/useSourceBadges';
 import { useTypeBadges } from '@/lib/hooks/useTypeBadges';
 import { useLanguageBadges } from '@/lib/hooks/useLanguageBadges';
+import { useYearBadges } from '@/lib/hooks/useYearBadges';
 import { Video, SourceBadge } from '@/lib/types';
 
 interface SearchResultsProps {
@@ -45,9 +47,18 @@ export function SearchResults({
     const {
         languageBadges,
         selectedLangs,
-        filteredVideos: finalFilteredVideos,
+        filteredVideos: langFilteredVideos,
         toggleLang,
     } = useLanguageBadges(typeFilteredVideos);
+
+    // Year badges hook - auto-collects and filters by vod_year
+    // Apply on language-filtered results for combined filtering
+    const {
+        yearBadges,
+        selectedYears,
+        filteredVideos: finalFilteredVideos,
+        toggleYear,
+    } = useYearBadges(langFilteredVideos);
 
     if (results.length === 0 && !loading) return null;
 
@@ -89,7 +100,17 @@ export function SearchResults({
                 />
             )}
 
-            {/* Display filtered videos (source, type, and language filters applied) */}
+            {/* Year Badges - Auto-collected from search results */}
+            {yearBadges.length > 0 && (
+                <YearBadges
+                    badges={yearBadges}
+                    selectedYears={selectedYears}
+                    onToggleYear={toggleYear}
+                    className="mb-6"
+                />
+            )}
+
+            {/* Display filtered videos (source, type, language and year filters applied) */}
             <VideoGrid
                 videos={finalFilteredVideos}
                 isPremium={isPremium}
