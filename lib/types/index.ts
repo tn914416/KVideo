@@ -64,6 +64,11 @@ export interface LanguageBadge {
   count: number;
 }
 
+export interface YearBadge {
+  year: string;
+  count: number;
+}
+
 // Episode Information
 export interface Episode {
   name: string;
