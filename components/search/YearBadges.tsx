@@ -77,7 +77,7 @@ export const YearBadges = memo(function YearBadges({
                      flex items-center gap-1 transition-colors"
           >
             <Icons.X size={12} />
-            清除筛选 ({selectedYears.size})
+            清除篩選 ({selectedYears.size})
           </button>
         </div>
       )}
