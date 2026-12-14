@@ -1,4 +1,5 @@
 import type { DanmakuComment, DanmakuSearchResult, DanmakuEpisode } from '@/lib/types/danmaku';
+import { normalizeZh } from '@/lib/utils/zh-convert';
 
 /**
  * Parse danmu_api response into normalized DanmakuComment[]
@@ -101,9 +102,9 @@ export function matchEpisode(
   }
 
   // Try title substring match
-  const normalized = episodeName.trim().toLowerCase();
+  const normalized = normalizeZh(episodeName);
   for (const ep of episodes) {
-    if (ep.episodeTitle.trim().toLowerCase() === normalized) return ep;
+    if (normalizeZh(ep.episodeTitle) === normalized) return ep;
   }
 
   // Fallback: use episode index
@@ -123,19 +124,19 @@ export function fuzzyMatchTitle(
 ): DanmakuSearchResult | null {
   if (!results.length) return null;
 
-  const normalizedTitle = title.trim().toLowerCase();
+  const normalizedTitle = normalizeZh(title);
 
   // Exact match
   const exact = results.find(
-    r => r.animeTitle.trim().toLowerCase() === normalizedTitle
+    r => normalizeZh(r.animeTitle) === normalizedTitle
   );
   if (exact) return exact;
 
   // Contains match (title contains search or search contains title)
   const contains = results.find(
     r =>
-      r.animeTitle.toLowerCase().includes(normalizedTitle) ||
-      normalizedTitle.includes(r.animeTitle.toLowerCase())
+      normalizeZh(r.animeTitle).includes(normalizedTitle) ||
+      normalizedTitle.includes(normalizeZh(r.animeTitle))
   );
   if (contains) return contains;
 
