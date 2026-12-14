@@ -11,7 +11,7 @@ export function usePremiumSettingsPage() {
 
     // Display settings (from premium mode settings store)
     const [realtimeLatency, setRealtimeLatency] = useState(false);
-    const [searchDisplayMode, setSearchDisplayMode] = useState<SearchDisplayMode>('normal');
+    const [searchDisplayMode, setSearchDisplayMode] = useState<SearchDisplayMode>('grouped');
     const [fullscreenType, setFullscreenType] = useState<'auto' | 'native' | 'window'>('auto');
     const [proxyMode, setProxyMode] = useState<ProxyMode>('retry');
     const [rememberScrollPosition, setRememberScrollPosition] = useState(true);
