@@ -4,14 +4,15 @@
  */
 
 import type { VideoItem } from '@/lib/types';
+import { normalizeZh } from '@/lib/utils/zh-convert';
 
 /**
  * Check if title contains at least 2 consecutive characters from search query
  * This filters out irrelevant results
  */
 export function hasMinimumMatch(title: string, query: string): boolean {
-  const normalizedTitle = title.toLowerCase();
-  const normalizedQuery = query.toLowerCase().trim();
+  const normalizedTitle = normalizeZh(title);
+  const normalizedQuery = normalizeZh(query);
 
   // Extract all 2+ character substrings from query
   for (let i = 0; i <= normalizedQuery.length - 2; i++) {
@@ -30,8 +31,8 @@ export function hasMinimumMatch(title: string, query: string): boolean {
  */
 export function calculateRelevanceScore(item: VideoItem, query: string): number {
   let score = 0;
-  const normalizedQuery = query.toLowerCase().trim();
-  const normalizedTitle = item.vod_name.toLowerCase();
+  const normalizedQuery = normalizeZh(query);
+  const normalizedTitle = normalizeZh(item.vod_name);
 
   // Split query into words for partial matching
   const queryWords = normalizedQuery.split(/\s+/);
@@ -80,7 +81,7 @@ export function calculateRelevanceScore(item: VideoItem, query: string): number 
 
   // 6. Actor match
   if (item.vod_actor) {
-    const normalizedActor = item.vod_actor.toLowerCase();
+    const normalizedActor = normalizeZh(item.vod_actor);
     if (normalizedActor.includes(normalizedQuery)) {
       score += 80;
     }
@@ -93,7 +94,7 @@ export function calculateRelevanceScore(item: VideoItem, query: string): number 
 
   // 7. Director match
   if (item.vod_director) {
-    const normalizedDirector = item.vod_director.toLowerCase();
+    const normalizedDirector = normalizeZh(item.vod_director);
     if (normalizedDirector.includes(normalizedQuery)) {
       score += 60;
     }
@@ -106,7 +107,7 @@ export function calculateRelevanceScore(item: VideoItem, query: string): number 
 
   // 8. Content/description match (if available)
   if (item.vod_content) {
-    const normalizedContent = item.vod_content.toLowerCase();
+    const normalizedContent = normalizeZh(item.vod_content);
     if (normalizedContent.includes(normalizedQuery)) {
       score += 20;
     }
@@ -133,7 +134,7 @@ export function calculateRelevanceScore(item: VideoItem, query: string): number 
 
   // 11. Bonus for HD/quality indicators in remarks
   if (item.vod_remarks) {
-    const remarks = item.vod_remarks.toLowerCase();
+    const remarks = normalizeZh(item.vod_remarks);
     if (remarks.includes('hd') || remarks.includes('1080') || remarks.includes('4k')) {
       score += 5;
     }
