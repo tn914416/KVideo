@@ -6,6 +6,7 @@ import Image from 'next/image';
 import React from 'react';
 import { Card } from '@/components/ui/Card';
 import { Icons } from '@/components/ui/Icon';
+import { toTaiwanTitle } from '@/lib/utils/tw-title';
 
 interface PremiumContentGridProps {
     videos: Video[];
@@ -78,7 +79,7 @@ export function PremiumContentGrid({
                             </div>
                             <div className="p-3">
                                 <h3 className="font-semibold text-sm text-[var(--text-color)] line-clamp-2 group-hover:text-[var(--accent-color)] transition-colors">
-                                    {video.vod_name}
+                                    {toTaiwanTitle(video.vod_name)}
                                 </h3>
                                 {video.type_name && (
                                     <p className="text-xs text-[var(--text-color-secondary)] mt-1">
