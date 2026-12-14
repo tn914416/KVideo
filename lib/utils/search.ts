@@ -5,6 +5,7 @@
 
 import type { VideoItem } from '@/lib/types';
 import { normalizeZh } from '@/lib/utils/zh-convert';
+import { titleQueryExpansions, toTaiwanTitle } from '@/lib/utils/tw-title';
 
 /**
  * Check if title contains at least 2 consecutive characters from search query
@@ -13,6 +14,15 @@ import { normalizeZh } from '@/lib/utils/zh-convert';
 export function hasMinimumMatch(title: string, query: string): boolean {
   const normalizedTitle = normalizeZh(title);
   const normalizedQuery = normalizeZh(query);
+  // Taiwan/mainland title equivalents count as a match
+  // (query 玩命關頭 matches title 速度与激情 and vice versa).
+  const altTitle = normalizeZh(toTaiwanTitle(title));
+  for (const q of [normalizedQuery, ...titleQueryExpansions(query).map(normalizeZh)]) {
+    for (let i = 0; i <= q.length - 2; i++) {
+      const sub = q.slice(i, i + 2);
+      if (normalizedTitle.includes(sub) || altTitle.includes(sub)) return true;
+    }
+  }
 
   // Extract all 2+ character substrings from query
   for (let i = 0; i <= normalizedQuery.length - 2; i++) {
@@ -33,6 +43,9 @@ export function calculateRelevanceScore(item: VideoItem, query: string): number 
   let score = 0;
   const normalizedQuery = normalizeZh(query);
   const normalizedTitle = normalizeZh(item.vod_name);
+  const altTitle = normalizeZh(toTaiwanTitle(item.vod_name));
+  if (altTitle === normalizedQuery || altTitle.startsWith(normalizedQuery)) score += 500;
+  else if (altTitle.includes(normalizedQuery)) score += 200;
 
   // Split query into words for partial matching
   const queryWords = normalizedQuery.split(/\s+/);
