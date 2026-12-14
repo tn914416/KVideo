@@ -6,6 +6,7 @@
  */
 
 import { useState, useMemo } from 'react';
+import { normalizeZh } from '@/lib/utils/zh-convert';
 import { Icons } from '@/components/ui/Icon';
 import type { M3UChannel } from '@/lib/utils/m3u-parser';
 import type { IPTVSource } from '@/lib/store/iptv-store';
@@ -47,8 +48,8 @@ export function IPTVChannelGrid({ channels, groups, onSelect, activeChannel, cha
     }
 
     if (search.trim()) {
-      const q = search.toLowerCase().trim();
-      result = result.filter((c) => c.name.toLowerCase().includes(q));
+      const q = normalizeZh(search);
+      result = result.filter((c) => normalizeZh(c.name).includes(q));
     }
 
     return result;
