@@ -62,7 +62,7 @@ export const TypeBadges = memo(function TypeBadges({
                      flex items-center gap-1 transition-colors"
           >
             <Icons.X size={12} />
-            清除筛选 ({selectedTypes.size})
+            清除篩選 ({selectedTypes.size})
           </button>
         </div>
       )}
