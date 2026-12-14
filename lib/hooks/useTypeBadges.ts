@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useMemo, useCallback } from 'react';
 import type { TypeBadge } from '@/lib/types';
-import { normalizeZh } from '@/lib/utils/zh-convert';
+import { normalizeZh, toTraditional } from '@/lib/utils/zh-convert';
 
 /**
  * Custom hook to automatically collect and track type badges from video results
@@ -49,10 +49,10 @@ export function useTypeBadges<T extends { type_name?: string }>(videos: T[]) {
           existing.count++;
           // Prefer shorter display name (e.g., "动作" over "动作片")
           if (raw.length < existing.display.length) {
-            existing.display = raw;
+            existing.display = toTraditional(raw);
           }
         } else {
-          typeMap.set(normalized, { display: raw, count: 1 });
+          typeMap.set(normalized, { display: toTraditional(raw), count: 1 });
         }
       }
     });
