@@ -9,8 +9,8 @@ import type { YearBadge } from '@/lib/types';
  * excluded only while a year filter is active.
  * Mirrors useLanguageBadges pattern.
  */
-export function useYearBadges<T extends { vod_year?: string }>(videos: T[]) {
-  const [selectedYears, setSelectedYears] = useState<Set<string>>(new Set());
+export function useYearBadges<T extends { vod_year?: string }>(videos: T[], initialYears: string[] = []) {
+  const [selectedYears, setSelectedYears] = useState<Set<string>>(() => new Set(initialYears));
 
   const yearBadges = useMemo<YearBadge[]>(() => {
     const yearMap = new Map<string, number>();
@@ -22,10 +22,12 @@ export function useYearBadges<T extends { vod_year?: string }>(videos: T[]) {
       }
     });
 
+    // Keep preselected years visible even before matching results stream in
+    selectedYears.forEach(year => { if (!yearMap.has(year)) yearMap.set(year, 0); });
     return Array.from(yearMap.entries())
       .map(([year, count]) => ({ year, count }))
       .sort((a, b) => b.year.localeCompare(a.year));
-  }, [videos]);
+  }, [videos, selectedYears]);
 
   const filteredVideos = useMemo(() => {
     if (selectedYears.size === 0) {
