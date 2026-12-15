@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { SourceManager } from '@/components/settings/SourceManager';
 import type { VideoSource } from '@/lib/types';
 import { DEFAULT_SOURCES } from '@/lib/api/default-sources';
+import { runSourceHealthCheck } from '@/lib/utils/source-health';
 
 interface SourceSettingsProps {
     sources: VideoSource[];
@@ -20,6 +21,19 @@ export function SourceSettings({
 }: SourceSettingsProps) {
     const [showAllSources, setShowAllSources] = useState(false);
     const [searchQuery, setSearchQuery] = useState('');
+    const [healthMsg, setHealthMsg] = useState('');
+    const [checking, setChecking] = useState(false);
+    const handleHealthCheck = async () => {
+        setChecking(true); setHealthMsg('檢查中…');
+        const result = await runSourceHealthCheck(sources, true);
+        setChecking(false);
+        if (!result) { setHealthMsg('檢查失敗，請稍後再試'); return; }
+        onSourcesChange(result.sources);
+        const { summary } = result.report;
+        setHealthMsg(`檢查完成：${summary.ok}/${summary.total} 正常` +
+            (result.disabled.length ? `，停用失效源 ${result.disabled.length} 個（${result.disabled.join('、')}）` : '') +
+            (result.added.length ? `，新增可用源 ${result.added.length} 個（${result.added.join('、')}）` : '，無新源可加'));
+    };
 
     const filteredSources = sources.filter(source =>
         source.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -69,6 +83,13 @@ export function SourceSettings({
                         恢复默认
                     </button>
                     <button
+                        onClick={handleHealthCheck}
+                        disabled={checking}
+                        className="px-4 py-2 rounded-[var(--radius-2xl)] bg-[var(--glass-bg)] border border-[var(--glass-border)] text-[var(--text-color)] text-sm font-medium hover:bg-[color-mix(in_srgb,var(--accent-color)_10%,transparent)] transition-all duration-200 cursor-pointer disabled:opacity-50"
+                    >
+                        {checking ? '檢查中…' : '健康檢查與更新源'}
+                    </button>
+                    <button
                         onClick={onAddSource}
                         className="px-4 py-2 rounded-[var(--radius-2xl)] bg-[var(--accent-color)] text-white text-sm font-semibold hover:brightness-110 hover:-translate-y-0.5 shadow-[var(--shadow-sm)] transition-all duration-200 cursor-pointer"
                     >
@@ -77,8 +98,9 @@ export function SourceSettings({
                 </div>
             </div>
             <p className="text-sm text-[var(--text-color-secondary)] mb-6">
-                管理视频来源，调整优先级和启用状态
+                管理视频来源，调整优先级和启用状态。每週自動檢查：連續兩次失效的源自動停用（不刪除，恢復自動啟用），並從公開源清單驗證加入新源。
             </p>
+            {healthMsg && <p className="text-sm mb-4 text-[var(--text-color)]">{healthMsg}</p>}
 
             {/* Search Bar */}
             <div className="relative mb-4">
