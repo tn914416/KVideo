@@ -15,14 +15,14 @@ export function JsonImportTab() {
     setError('');
     setPreview(null);
     if (!jsonText.trim()) {
-      setError('请粘贴 JSON 内容');
+      setError('請貼上 JSON 內容');
       return;
     }
 
     try {
       const parsed = JSON.parse(jsonText);
       if (!Array.isArray(parsed)) {
-        setError('JSON 格式错误：应为数组');
+        setError('JSON 格式錯誤：應爲數組');
         return;
       }
 
@@ -30,7 +30,7 @@ export function JsonImportTab() {
       for (let i = 0; i < parsed.length; i++) {
         const item = parsed[i];
         if (!item.name || !item.baseUrl) {
-          setError(`第 ${i + 1} 项缺少 name 或 baseUrl`);
+          setError(`第 ${i + 1} 項缺少 name 或 baseUrl`);
           return;
         }
         sources.push({
@@ -47,13 +47,13 @@ export function JsonImportTab() {
       }
 
       if (sources.length === 0) {
-        setError('没有有效的视频源');
+        setError('沒有有效的影片源');
         return;
       }
 
       setPreview(sources);
     } catch (e) {
-      setError('JSON 解析失败：' + (e instanceof Error ? e.message : '格式错误'));
+      setError('JSON 解析失敗：' + (e instanceof Error ? e.message : '格式錯誤'));
     }
   };
 
@@ -73,7 +73,7 @@ export function JsonImportTab() {
   return (
     <div className="space-y-4">
       <p className="text-xs text-[var(--text-color-secondary)]">
-        粘贴 JSON 数组格式的视频源配置。格式：
+        貼上 JSON 數組格式的影片源設定。格式：
         <code className="block mt-1 px-2 py-1 bg-black/10 rounded text-[10px]">
           {'[{ "name": "...", "baseUrl": "..." }]'}
         </code>
@@ -82,7 +82,7 @@ export function JsonImportTab() {
       <textarea
         value={jsonText}
         onChange={(e) => { setJsonText(e.target.value); setError(''); setPreview(null); setImported(false); }}
-        placeholder='[{ "name": "源名称", "baseUrl": "https://..." }]'
+        placeholder='[{ "name": "來源名稱", "baseUrl": "https://..." }]'
         rows={6}
         className="w-full px-3 py-2 bg-[var(--glass-bg)] border border-[var(--glass-border)] rounded-[var(--radius-2xl)] text-sm text-[var(--text-color)] placeholder:text-[var(--text-color-secondary)]/50 focus:outline-none focus:border-[var(--accent-color)] font-mono resize-none"
       />
@@ -97,7 +97,7 @@ export function JsonImportTab() {
           className="w-full px-4 py-2.5 bg-[var(--accent-color)] text-white rounded-[var(--radius-2xl)] text-sm font-medium hover:brightness-110 transition-all cursor-pointer flex items-center justify-center gap-2"
         >
           <Icons.Search size={14} />
-          解析预览
+          解析預覽
         </button>
       )}
 
@@ -105,7 +105,7 @@ export function JsonImportTab() {
         <div className="space-y-3">
           <div className="p-3 bg-[color-mix(in_srgb,var(--accent-color)_5%,transparent)] border border-[var(--glass-border)] rounded-[var(--radius-2xl)]">
             <p className="text-sm text-[var(--text-color)]">
-              解析成功，共 <span className="font-bold text-[var(--accent-color)]">{preview.length}</span> 个视频源
+              解析成功，共 <span className="font-bold text-[var(--accent-color)]">{preview.length}</span> 個影片源
             </p>
             <div className="mt-2 space-y-1 max-h-[150px] overflow-y-auto">
               {preview.map((s, i) => (
@@ -128,14 +128,14 @@ export function JsonImportTab() {
               className="flex-1 px-4 py-2 bg-[var(--accent-color)] text-white rounded-[var(--radius-2xl)] text-sm font-medium hover:brightness-110 transition-all cursor-pointer flex items-center justify-center gap-1"
             >
               <Icons.Download size={14} />
-              导入
+              匯入
             </button>
           </div>
         </div>
       )}
 
       {imported && (
-        <p className="text-xs text-green-500 text-center py-2">导入成功！</p>
+        <p className="text-xs text-green-500 text-center py-2">匯入成功！</p>
       )}
     </div>
   );
