@@ -100,7 +100,7 @@ export function SubtitleOverlay({ videoTitle, currentTime }: {
       }
       const parsed = parseSubtitles(raw);
       if (!parsed.length) { setMsg('這個字幕檔解析不到內容，換一個試試'); }
-      else { setCues(parsed); setActiveName(r.fileName); setOpen(false); }
+      else { setCues(parsed); setActiveName(r.fileName); setOffset(0); setOpen(false); }
     } catch { setMsg('字幕下載失敗，換一個試試'); }
     setLoading(false);
   }
@@ -108,10 +108,20 @@ export function SubtitleOverlay({ videoTitle, currentTime }: {
   async function upload(file: File) {
     const parsed = parseSubtitles(await file.text());
     if (!parsed.length) { setMsg('字幕檔解析不到內容'); return; }
-    setCues(parsed); setActiveName(file.name); setOpen(false);
+    setCues(parsed); setActiveName(file.name); setOffset(0); setOpen(false);
   }
 
   const btn = 'px-2 py-1 rounded bg-white/10 hover:bg-white/20 text-xs';
+  // offset > 0: subtitle shown earlier (提前); offset < 0: shown later (延後)
+  const fmtOffset = (o: number) => {
+    if (!o) return '0 秒';
+    const sign = o > 0 ? '提前 ' : '延後 ';
+    const a = Math.abs(o);
+    const m = Math.floor(a / 60);
+    const s = a - m * 60;
+    const sTxt = Number.isInteger(s) ? String(s) : s.toFixed(1);
+    return sign + (m ? `${m} 分 ${sTxt} 秒` : `${sTxt} 秒`);
+  };
 
   return (
     <>
@@ -134,8 +144,20 @@ export function SubtitleOverlay({ videoTitle, currentTime }: {
               <span className="text-sm font-semibold flex-1">外掛字幕</span>
               <button className={btn} onClick={() => setFontSize(s => Math.max(14, s - 2))}>A-</button>
               <button className={btn} onClick={() => setFontSize(s => Math.min(40, s + 2))}>A+</button>
-              <button className={btn} onClick={() => setOffset(o => o - 0.5)}>慢0.5</button>
-              <button className={btn} onClick={() => setOffset(o => o + 0.5)}>快0.5</button>
+            </div>
+            <div className="mb-2 rounded-lg bg-white/5 p-2">
+              <div className="flex items-center gap-2 mb-1.5">
+                <span className="text-xs text-white/70 flex-1">字幕時間偏移：<b className="text-white">{fmtOffset(offset)}</b></span>
+                <button className={btn} onClick={() => setOffset(0)} disabled={!offset}>歸零</button>
+              </div>
+              <div className="flex flex-wrap gap-1.5">
+                {[-60, -30, -10, -1, 1, 10, 30, 60].map(d => (
+                  <button key={d} className={btn} onClick={() => setOffset(o => Math.round((o + d) * 10) / 10)}>
+                    {d < 0 ? `延後${-d >= 60 ? '1分' : -d + '秒'}` : `提前${d >= 60 ? '1分' : d + '秒'}`}
+                  </button>
+                ))}
+              </div>
+              <div className="text-xs text-white/50 mt-1.5">字幕比台詞早出現按「延後」，晚出現按「提前」；差很多先按 1 分/30 秒粗調，再用 10 秒/1 秒細調。</div>
             </div>
             {activeName && <div className="text-xs text-green-300 mb-2 break-all">使用中：{activeName}
               <button className={`${btn} ml-2`} onClick={() => { setCues([]); setActiveName(''); saveSaved(videoTitle, null); }}>關閉</button></div>}
@@ -162,7 +184,7 @@ export function SubtitleOverlay({ videoTitle, currentTime }: {
               <input ref={fileRef} type="file" accept=".srt,.vtt,.ass" className="hidden"
                 onChange={e => e.target.files?.[0] && upload(e.target.files[0])} />
             </div>
-            <div className="text-xs text-white/50 mt-2">簡體自動轉繁體；底色可遮硬字幕。時間不對用快/慢微調。</div>
+            <div className="text-xs text-white/50 mt-2">簡體自動轉繁體；底色可遮硬字幕。時間不對用上方提前/延後按鈕調整。</div>
           </div>
         )}
       </div>
