@@ -49,17 +49,17 @@ export function PlayerSettings({
 }: PlayerSettingsProps) {
     return (
         <div className="bg-[var(--glass-bg)] border border-[var(--glass-border)] rounded-[var(--radius-2xl)] shadow-[var(--shadow-sm)] p-6 mb-6">
-            <h2 className="text-xl font-semibold text-[var(--text-color)] mb-4">播放器设置</h2>
+            <h2 className="text-xl font-semibold text-[var(--text-color)] mb-4">播放器設定</h2>
 
             <div className="space-y-6">
                 {/* Fullscreen Mode Selection */}
                 <div>
                     <h3 className="font-medium text-[var(--text-color)] mb-2 inline-flex items-center gap-2">
                         <Icons.Maximize size={18} className="text-[var(--accent-color)]" />
-                        默认全屏方式
+                        預設全螢幕方式
                     </h3>
                     <p className="text-sm text-[var(--text-color-secondary)] mb-4">
-                        选择在桌面端点击播放器全屏按钮时的行为
+                        選擇在桌面端點選播放器全螢幕按鈕時的行爲
                     </p>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         <button
@@ -69,8 +69,8 @@ export function PlayerSettings({
                                 : 'bg-[var(--glass-bg)] border-[var(--glass-border)] text-[var(--text-color)] hover:bg-[color-mix(in_srgb,var(--accent-color)_10%,transparent)]'
                                 }`}
                         >
-                            <div className="font-semibold">系统全屏</div>
-                            <div className="text-sm opacity-80 mt-1">进入浏览器原生全屏状态</div>
+                            <div className="font-semibold">系統全螢幕</div>
+                            <div className="text-sm opacity-80 mt-1">進入瀏覽器原生全螢幕狀態</div>
                         </button>
                         <button
                             onClick={() => onFullscreenTypeChange('window')}
@@ -79,8 +79,8 @@ export function PlayerSettings({
                                 : 'bg-[var(--glass-bg)] border-[var(--glass-border)] text-[var(--text-color)] hover:bg-[color-mix(in_srgb,var(--accent-color)_10%,transparent)]'
                                 }`}
                         >
-                            <div className="font-semibold">网页全屏</div>
-                            <div className="text-sm opacity-80 mt-1">播放器填满当前浏览器窗口</div>
+                            <div className="font-semibold">網頁全螢幕</div>
+                            <div className="text-sm opacity-80 mt-1">播放器填滿目前瀏覽器窗口</div>
                         </button>
                     </div>
                 </div>
@@ -94,7 +94,7 @@ export function PlayerSettings({
                         代理播放模式
                     </h3>
                     <p className="text-sm text-[var(--text-color-secondary)] mb-4">
-                        控制视频播放时的网络请求策略
+                        控制影片播放時的網路請求策略
                     </p>
                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                         <button
@@ -104,8 +104,8 @@ export function PlayerSettings({
                                 : 'bg-[var(--glass-bg)] border-[var(--glass-border)] text-[var(--text-color)] hover:bg-[color-mix(in_srgb,var(--accent-color)_10%,transparent)]'
                                 }`}
                         >
-                            <div className="font-semibold">智能重试 (推荐)</div>
-                            <div className="text-sm opacity-80 mt-1">直连优先，失败时尝试代理</div>
+                            <div className="font-semibold">智慧重試 (推薦)</div>
+                            <div className="text-sm opacity-80 mt-1">直連優先，失敗時嘗試代理</div>
                         </button>
                         <button
                             onClick={() => onProxyModeChange('none')}
@@ -114,8 +114,8 @@ export function PlayerSettings({
                                 : 'bg-[var(--glass-bg)] border-[var(--glass-border)] text-[var(--text-color)] hover:bg-[color-mix(in_srgb,var(--accent-color)_10%,transparent)]'
                                 }`}
                         >
-                            <div className="font-semibold">仅直连</div>
-                            <div className="text-sm opacity-80 mt-1">不使用代理，失败则报错</div>
+                            <div className="font-semibold">僅直連</div>
+                            <div className="text-sm opacity-80 mt-1">不使用代理，失敗則報錯</div>
                         </button>
                         <button
                             onClick={() => onProxyModeChange('always')}
@@ -124,8 +124,8 @@ export function PlayerSettings({
                                 : 'bg-[var(--glass-bg)] border-[var(--glass-border)] text-[var(--text-color)] hover:bg-[color-mix(in_srgb,var(--accent-color)_10%,transparent)]'
                                 }`}
                         >
-                            <div className="font-semibold">总是代理</div>
-                            <div className="text-sm opacity-80 mt-1">所有请求都通过代理转发</div>
+                            <div className="font-semibold">總是代理</div>
+                            <div className="text-sm opacity-80 mt-1">所有請求都通過代理轉發</div>
                         </button>
                     </div>
                 </div>
@@ -136,10 +136,10 @@ export function PlayerSettings({
                 <div>
                     <h3 className="font-medium text-[var(--text-color)] mb-2 inline-flex items-center gap-2">
                         <Icons.Danmaku size={18} className="text-[var(--accent-color)]" />
-                        弹幕设置
+                        彈幕設定
                     </h3>
                     <p className="text-sm text-[var(--text-color-secondary)] mb-4">
-                        配置弹幕聚合 API 地址，在播放器菜单中开关弹幕
+                        設定彈幕聚合 API 地址，在播放器菜單中開關彈幕
                     </p>
 
                     {/* API URL */}
@@ -157,7 +157,7 @@ export function PlayerSettings({
                                 className="w-full px-4 py-2.5 bg-[var(--glass-bg)] border border-[var(--glass-border)] rounded-[var(--radius-2xl)] text-[var(--text-color)] placeholder:text-[var(--text-color-secondary)]/50 focus:outline-none focus:border-[var(--accent-color)] transition-colors text-sm"
                             />
                             <p className="text-xs text-[var(--text-color-secondary)] mt-1.5">
-                                兼容 <a href="https://github.com/huangxd-/danmu_api" target="_blank" rel="noopener noreferrer" className="text-[var(--accent-color)] hover:underline">danmu_api</a> 格式的弹幕聚合服务
+                                兼容 <a href="https://github.com/huangxd-/danmu_api" target="_blank" rel="noopener noreferrer" className="text-[var(--accent-color)] hover:underline">danmu_api</a> 格式的彈幕聚合服務
                             </p>
                         </div>
                         )}
@@ -165,7 +165,7 @@ export function PlayerSettings({
                         {/* Opacity */}
                         <div>
                             <label className="block text-sm font-medium text-[var(--text-color)] mb-2">
-                                弹幕透明度：{Math.round(danmakuOpacity * 100)}%
+                                彈幕透明度：{Math.round(danmakuOpacity * 100)}%
                             </label>
                             <input
                                 type="range"
@@ -180,7 +180,7 @@ export function PlayerSettings({
                         {/* Font Size */}
                         <div>
                             <label className="block text-sm font-medium text-[var(--text-color)] mb-2">
-                                弹幕字号
+                                彈幕字號
                             </label>
                             <div className="flex gap-2 flex-wrap">
                                 {DANMAKU_FONT_SIZES.map((size) => (
@@ -201,7 +201,7 @@ export function PlayerSettings({
                         {/* Display Area */}
                         <div>
                             <label className="block text-sm font-medium text-[var(--text-color)] mb-2">
-                                弹幕显示区域
+                                彈幕顯示區域
                             </label>
                             <div className="flex gap-2 flex-wrap">
                                 {DANMAKU_DISPLAY_AREAS.map(({ value, label }) => (
