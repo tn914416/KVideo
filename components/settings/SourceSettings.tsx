@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { SourceManager } from '@/components/settings/SourceManager';
 import type { VideoSource } from '@/lib/types';
 import { DEFAULT_SOURCES } from '@/lib/api/default-sources';
-import { runSourceHealthCheck } from '@/lib/utils/source-health';
+import { markManualOverride, runSourceHealthCheck } from '@/lib/utils/source-health';
 
 interface SourceSettingsProps {
     sources: VideoSource[];
@@ -45,6 +45,8 @@ export function SourceSettings({
         : filteredSources.slice(0, 10);
 
     const handleToggle = (id: string) => {
+        const target = sources.find(s => s.id === id);
+        if (target) markManualOverride(target.baseUrl);
         const updated = sources.map(s =>
             s.id === id ? { ...s, enabled: !s.enabled } : s
         );
