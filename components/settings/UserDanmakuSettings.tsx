@@ -35,13 +35,13 @@ export function UserDanmakuSettings() {
   const handleAdd = (e: React.FormEvent) => {
     e.preventDefault();
     if (!name.trim() || !url.trim()) {
-      setError('名称和 URL 不能为空');
+      setError('名稱和 URL 不能爲空');
       return;
     }
     try {
       new URL(url);
     } catch {
-      setError('请输入有效的 URL');
+      setError('請輸入有效的 URL');
       return;
     }
     const id = `danmaku-${Date.now().toString(36)}`;
@@ -52,14 +52,14 @@ export function UserDanmakuSettings() {
   };
 
   return (
-    <SettingsSection title="弹幕 API" description="管理你的弹幕 API，选择当前使用的 API。">
+    <SettingsSection title="彈幕 API" description="管理你的彈幕 API，選擇目前使用的 API。">
       <div className="space-y-4">
         {/* Add form */}
         <form onSubmit={handleAdd} className="space-y-3">
           <div className="flex gap-2 flex-wrap">
             <input
               type="text"
-              placeholder="API 名称"
+              placeholder="API 名稱"
               value={name}
               onChange={(e) => { setName(e.target.value); setError(''); }}
               className="flex-1 px-3 py-2 bg-[var(--glass-bg)] border border-[var(--glass-border)] rounded-[var(--radius-2xl)] text-sm text-[var(--text-color)] placeholder:text-[var(--text-color-secondary)]/50 focus:outline-none focus:border-[var(--accent-color)]"
@@ -76,7 +76,7 @@ export function UserDanmakuSettings() {
               className="px-4 py-2 bg-[var(--accent-color)] text-white rounded-[var(--radius-2xl)] text-sm font-medium hover:brightness-110 transition-all cursor-pointer flex items-center gap-1"
             >
               <Icons.Plus size={14} />
-              添加
+              新增
             </button>
           </div>
           {error && (
@@ -97,14 +97,14 @@ export function UserDanmakuSettings() {
               {activeId === null && <span className="w-2 h-2 rounded-full bg-[var(--accent-color)]" />}
             </span>
             <div className="min-w-0">
-              <p className="text-sm font-medium text-[var(--text-color)]">使用系统默认</p>
+              <p className="text-sm font-medium text-[var(--text-color)]">使用系統預設</p>
               {systemApiUrl && (
                 <p className="text-[10px] text-[var(--text-color-secondary)] truncate">
-                  {hasPermission('danmaku_api') ? systemApiUrl : '内置 API'}
+                  {hasPermission('danmaku_api') ? systemApiUrl : '內置 API'}
                 </p>
               )}
               {!systemApiUrl && (
-                <p className="text-[10px] text-[var(--text-color-secondary)]">未配置系统弹幕 API</p>
+                <p className="text-[10px] text-[var(--text-color-secondary)]">未設定系統彈幕 API</p>
               )}
             </div>
           </button>
