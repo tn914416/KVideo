@@ -223,7 +223,7 @@ export function IPTVPlayer({ channel, onClose, channels, onChannelChange, channe
     };
 
     loadingTimeoutRef.current = setTimeout(() => {
-      markError('加载超时，请尝试其他线路或频道');
+      markError('載入超時，請嘗試其他線路或頻道');
     }, LOADING_TIMEOUT_MS);
 
     if (Hls.isSupported()) {
@@ -235,7 +235,7 @@ export function IPTVPlayer({ channel, onClose, channels, onChannelChange, channe
 
       const tryDirectVideo = (directUrl: string) => {
         if (triedDirect) {
-          markError('播放错误，请尝试其他线路或频道');
+          markError('播放錯誤，請嘗試其他線路或頻道');
           return;
         }
         triedDirect = true;
@@ -257,10 +257,10 @@ export function IPTVPlayer({ channel, onClose, channels, onChannelChange, channe
               vid2.play().catch(() => {});
             }, { once: true });
             vid2.addEventListener('error', () => {
-              markError('播放错误，请尝试其他线路或频道');
+              markError('播放錯誤，請嘗試其他線路或頻道');
             }, { once: true });
           } else {
-            markError('播放错误，请尝试其他线路或频道');
+            markError('播放錯誤，請嘗試其他線路或頻道');
           }
         }, { once: true });
       };
@@ -325,7 +325,7 @@ export function IPTVPlayer({ channel, onClose, channels, onChannelChange, channe
           video.play().catch(() => {});
         }, { once: true });
         video.addEventListener('error', () => {
-          markError('播放错误');
+          markError('播放錯誤');
         }, { once: true });
       }, { once: true });
     } else {
@@ -342,7 +342,7 @@ export function IPTVPlayer({ channel, onClose, channels, onChannelChange, channe
           video.play().catch(() => {});
         }, { once: true });
         video.addEventListener('error', () => {
-          markError('播放错误，请尝试其他频道');
+          markError('播放錯誤，請嘗試其他頻道');
         }, { once: true });
       }, { once: true });
     }
@@ -536,7 +536,7 @@ export function IPTVPlayer({ channel, onClose, channels, onChannelChange, channe
             <span className={`text-[10px] px-1.5 py-0.5 rounded flex-shrink-0 ${
               isActive ? 'bg-white/20' : 'bg-white/5 text-white/40'
             }`}>
-              {ch.routes.length}线路
+              {ch.routes.length}線路
             </span>
           )}
         </div>
@@ -619,7 +619,7 @@ export function IPTVPlayer({ channel, onClose, channels, onChannelChange, channe
                     if (ungrouped.length === 0) return null;
                     return (
                       <div className="mb-0.5">
-                        <div className="px-2 py-1 text-[10px] text-white/30">未分组</div>
+                        <div className="px-2 py-1 text-[10px] text-white/30">未分組</div>
                         {ungrouped.map((ch, i) => renderChannelButton(ch, i))}
                       </div>
                     );
@@ -647,7 +647,7 @@ export function IPTVPlayer({ channel, onClose, channels, onChannelChange, channe
             }}
             className="w-full py-2 text-xs text-white/50 hover:text-white/80 transition-colors cursor-pointer"
           >
-            显示更多 ({channelList.length - sidebarVisibleCount} 个频道)
+            顯示更多 ({channelList.length - sidebarVisibleCount} 個頻道)
           </button>
         )}
       </div>
@@ -679,7 +679,7 @@ export function IPTVPlayer({ channel, onClose, channels, onChannelChange, channe
           <div className="absolute inset-0 flex items-center justify-center bg-black/50 pointer-events-none">
             <div className="flex flex-col items-center gap-3">
               <div className="w-10 h-10 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-              <p className="text-white/70 text-sm">加载中...</p>
+              <p className="text-white/70 text-sm">載入中...</p>
             </div>
           </div>
         )}
@@ -694,14 +694,14 @@ export function IPTVPlayer({ channel, onClose, channels, onChannelChange, channe
                   onClick={(e) => { e.stopPropagation(); loadChannel(currentUrl); }}
                   className="px-4 py-2 bg-white/10 hover:bg-white/20 rounded-lg text-white text-sm transition-colors cursor-pointer"
                 >
-                  重试
+                  重試
                 </button>
                 {routes.length > 1 && currentRouteIndex < routes.length - 1 && (
                   <button
                     onClick={(e) => { e.stopPropagation(); setCurrentRouteIndex(prev => prev + 1); }}
                     className="px-4 py-2 bg-blue-600/80 hover:bg-blue-600 rounded-lg text-white text-sm transition-colors cursor-pointer"
                   >
-                    切换线路
+                    切換線路
                   </button>
                 )}
               </div>
@@ -724,7 +724,7 @@ export function IPTVPlayer({ channel, onClose, channels, onChannelChange, channe
               )}
               <span className="text-white text-sm font-medium drop-shadow-lg">{channel.name}</span>
               {routes.length > 1 && (
-                <span className="text-white/50 text-xs">线路 {currentRouteIndex + 1}/{routes.length}</span>
+                <span className="text-white/50 text-xs">線路 {currentRouteIndex + 1}/{routes.length}</span>
               )}
             </div>
             <button
@@ -790,7 +790,7 @@ export function IPTVPlayer({ channel, onClose, channels, onChannelChange, channe
                         : 'bg-white/10 text-white/60 hover:bg-white/20'
                     }`}
                   >
-                    线路{i + 1}
+                    線路{i + 1}
                   </button>
                 ))}
                 {hasMoreRoutes && (
@@ -856,7 +856,7 @@ export function IPTVPlayer({ channel, onClose, channels, onChannelChange, channe
         <div data-sidebar className="w-72 bg-[#111] border-l border-white/10 overflow-y-auto flex-shrink-0">
           <div className="sticky top-0 bg-[#111] z-10">
             <div className="p-3 border-b border-white/10 flex items-center justify-between">
-              <h3 className="text-white text-sm font-medium">频道列表</h3>
+              <h3 className="text-white text-sm font-medium">頻道列表</h3>
               <button
                 onClick={(e) => { e.stopPropagation(); setShowSidebar(false); }}
                 className="text-white/50 hover:text-white cursor-pointer"
@@ -869,7 +869,7 @@ export function IPTVPlayer({ channel, onClose, channels, onChannelChange, channe
                 <Icons.Search size={12} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-white/30" />
                 <input
                   type="text"
-                  placeholder="搜索频道..."
+                  placeholder="搜尋頻道..."
                   value={sidebarSearch}
                   onChange={(e) => setSidebarSearch(e.target.value)}
                   onClick={(e) => e.stopPropagation()}
