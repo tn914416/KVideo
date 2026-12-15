@@ -26,6 +26,30 @@ function saveSaved(title: string, v: SavedSub | null) {
   } catch { if (v) subCache.set(k, v); }
 }
 
+// Remember the tuned offset per title + subtitle file in localStorage
+// (persistent across sessions, unlike the sessionStorage cue cache), so
+// re-opening the same film and picking the same subtitle file re-applies
+// the alignment automatically instead of re-tuning from zero.
+const OFFSET_KEY = 'kvideo-sub-offsets';
+function offsetKey(title: string, fileName: string) {
+  return title.replace(/\s+/g, '') + '|' + fileName.trim();
+}
+function loadOffset(title: string, fileName: string): number {
+  try {
+    const map = JSON.parse(localStorage.getItem(OFFSET_KEY) || '{}');
+    const v = map[offsetKey(title, fileName)];
+    return typeof v === 'number' && Number.isFinite(v) ? v : 0;
+  } catch { return 0; }
+}
+function saveOffset(title: string, fileName: string, offset: number) {
+  if (!title || !fileName) return;
+  try {
+    const map = JSON.parse(localStorage.getItem(OFFSET_KEY) || '{}');
+    map[offsetKey(title, fileName)] = offset;
+    localStorage.setItem(OFFSET_KEY, JSON.stringify(map));
+  } catch { /* ignore */ }
+}
+
 interface SubResult {
   id: string; fileName: string; lang: string; download: string;
   movie: string; year: string; downloads: number;
@@ -96,6 +120,12 @@ export function SubtitleOverlay({ videoTitle, currentTime }: {
     if (cues.length) saveSaved(videoTitle, { cues, name: activeName, offset, fontSize });
   }, [cues, activeName, offset, fontSize, videoTitle]);
 
+  // Persist offset for this title + subtitle file (kept even after
+  // closing the subtitle, so next time it is applied automatically).
+  useEffect(() => {
+    if (activeName) saveOffset(videoTitle, activeName, offset);
+  }, [videoTitle, activeName, offset]);
+
   const [query, setQuery] = useState('');
   useEffect(() => { setQuery(videoTitle); }, [videoTitle]);
 
@@ -128,7 +158,7 @@ export function SubtitleOverlay({ videoTitle, currentTime }: {
       }
       const parsed = parseSubtitles(raw);
       if (!parsed.length) { setMsg('這個字幕檔解析不到內容，換一個試試'); }
-      else { setCues(parsed); setActiveName(r.fileName); setOffset(0); setOpen(false); }
+      else { setCues(parsed); setActiveName(r.fileName); setOffset(loadOffset(videoTitle, r.fileName)); setOpen(false); }
     } catch { setMsg('字幕下載失敗，換一個試試'); }
     setLoading(false);
   }
@@ -136,7 +166,7 @@ export function SubtitleOverlay({ videoTitle, currentTime }: {
   async function upload(file: File) {
     const parsed = parseSubtitles(await file.text());
     if (!parsed.length) { setMsg('字幕檔解析不到內容'); return; }
-    setCues(parsed); setActiveName(file.name); setOffset(0); setOpen(false);
+    setCues(parsed); setActiveName(file.name); setOffset(loadOffset(videoTitle, file.name)); setOpen(false);
   }
 
   const btn = 'px-2 py-1 rounded bg-white/10 hover:bg-white/20 text-xs';
@@ -190,7 +220,7 @@ export function SubtitleOverlay({ videoTitle, currentTime }: {
                   </button>
                 ))}
               </div>
-              <div className="text-xs text-white/50 mt-1.5">字幕比台詞早出現按「延後」，晚出現按「提前」；差很多先按 1 分/30 秒粗調，再用 10 秒/1 秒細調。</div>
+              <div className="text-xs text-white/50 mt-1.5">字幕比台詞早出現按「延後」，晚出現按「提前」；差很多先按 1 分/30 秒粗調，再用 10 秒/1 秒細調。偏移量會依片名＋字幕檔記住，下次打開自動套用。</div>
             </div>
             {activeName && <div className="text-xs text-green-300 mb-2 break-all">使用中：{activeName}
               <button className={`${btn} ml-2`} onClick={() => { setCues([]); setActiveName(''); saveSaved(videoTitle, null); }}>關閉</button></div>}
