@@ -224,7 +224,7 @@ export function EpisodeList({
             <div className="flex items-center gap-2 min-w-0">
               <Icons.Layers size={16} className="flex-shrink-0 text-[var(--text-color-secondary)]" />
               <span className="text-sm font-medium text-[var(--text-color)] truncate">
-                {currentSourceInfo?.sourceName || currentSourceInfo?.source || '当前来源'}
+                {currentSourceInfo?.sourceName || currentSourceInfo?.source || '目前來源'}
               </span>
               <Badge variant="primary" className="flex-shrink-0">{sources!.length}</Badge>
             </div>
@@ -248,7 +248,7 @@ export function EpisodeList({
                   className="flex items-center gap-1.5 text-xs px-2.5 py-1"
                 >
                   <Icons.RefreshCw size={12} className={isLoadingLatency ? 'animate-spin' : ''} />
-                  刷新延迟
+                  重新整理延遲
                 </Button>
               </div>
               {(() => {
@@ -422,7 +422,7 @@ export function EpisodeList({
                         {showAllSources ? (
                           <>收起 <Icons.ChevronDown size={12} className="rotate-180" /></>
                         ) : (
-                          <>展开更多 ({sortedSources.length - MAX_VISIBLE}) <Icons.ChevronDown size={12} /></>
+                          <>展開更多 ({sortedSources.length - MAX_VISIBLE}) <Icons.ChevronDown size={12} /></>
                         )}
                       </button>
                     )}
@@ -437,7 +437,7 @@ export function EpisodeList({
       {/* Episode List Header */}
       <h3 className="text-lg sm:text-xl font-bold text-[var(--text-color)] mb-4 flex items-center gap-2">
         <Icons.List size={20} className="sm:w-6 sm:h-6" />
-        <span>选集</span>
+        <span>選集</span>
         {episodes && (
           <Badge variant="primary">{episodes.length}</Badge>
         )}
@@ -452,8 +452,8 @@ export function EpisodeList({
                 : 'bg-[var(--glass-bg)] text-[var(--text-color-secondary)] hover:bg-[var(--glass-hover)] border border-[var(--glass-border)]'
               }
             `}
-            aria-label={isReversed ? '恢复正序' : '倒序排列'}
-            title={isReversed ? '恢复正序' : '倒序排列'}
+            aria-label={isReversed ? '還原正序' : '倒序排列'}
+            title={isReversed ? '還原正序' : '倒序排列'}
           >
             <Icons.ArrowUpDown size={16} />
           </button>
@@ -464,7 +464,7 @@ export function EpisodeList({
         ref={listRef}
         className="max-h-[400px] sm:max-h-[600px] overflow-y-auto space-y-2 pr-2"
         role="radiogroup"
-        aria-label="剧集选择"
+        aria-label="劇集選擇"
       >
         {displayEpisodes && displayEpisodes.length > 0 ? (
           displayEpisodes.map((episode, displayIndex) => {
@@ -486,7 +486,7 @@ export function EpisodeList({
                 role="radio"
                 aria-checked={isCurrentEpisode}
                 aria-current={isCurrentEpisode ? 'true' : undefined}
-                aria-label={`${episode.name || `第 ${originalIndex + 1} 集`}${isCurrentEpisode ? '，当前播放' : ''}`}
+                aria-label={`${episode.name || `第 ${originalIndex + 1} 集`}${isCurrentEpisode ? '，目前播放' : ''}`}
                 className={`
                   w-full px-3 py-2 sm:px-4 sm:py-3 rounded-[var(--radius-2xl)] text-left transition-[var(--transition-fluid)] cursor-pointer
                   ${isCurrentEpisode
@@ -510,7 +510,7 @@ export function EpisodeList({
         ) : (
           <div className="text-center py-8 text-[var(--text-secondary)]">
             <Icons.Inbox size={48} className="text-[var(--text-color-secondary)] mx-auto mb-2" />
-            <p>暂无剧集信息</p>
+            <p>尚無劇集資訊</p>
           </div>
         )}
       </div>
