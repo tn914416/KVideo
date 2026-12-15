@@ -120,8 +120,8 @@ export function PasswordGate({ children, hasAuth: initialHasAuth }: { children: 
                     </div>
 
                     <div className="text-center space-y-2">
-                        <h2 className="text-2xl font-bold">访问受限</h2>
-                        <p className="text-[var(--text-color-secondary)]">请输入访问密码以继续</p>
+                        <h2 className="text-2xl font-bold">訪問受限</h2>
+                        <p className="text-[var(--text-color-secondary)]">請輸入訪問密碼以繼續</p>
                     </div>
 
                     <div className="w-full space-y-4">
@@ -133,14 +133,14 @@ export function PasswordGate({ children, hasAuth: initialHasAuth }: { children: 
                                     setPassword(e.target.value);
                                     setError(false);
                                 }}
-                                placeholder="输入密码..."
+                                placeholder="輸入密碼..."
                                 className={`w-full px-4 py-3 rounded-[var(--radius-2xl)] bg-[var(--glass-bg)] border ${error ? 'border-red-500' : 'border-[var(--glass-border)]'
                                     } focus:outline-none focus:border-[var(--accent-color)] focus:shadow-[0_0_0_3px_color-mix(in_srgb,var(--accent-color)_30%,transparent)] transition-all duration-[0.4s] cubic-bezier(0.2,0.8,0.2,1) text-[var(--text-color)] placeholder-[var(--text-color-secondary)]`}
                                 autoFocus
                             />
                             {error && (
                                 <p className="text-sm text-red-500 text-center animate-pulse">
-                                    密码错误
+                                    密碼錯誤
                                 </p>
                             )}
                         </div>
@@ -150,7 +150,7 @@ export function PasswordGate({ children, hasAuth: initialHasAuth }: { children: 
                             disabled={isValidating}
                             className="w-full py-3 px-4 bg-[var(--accent-color)] text-white font-bold rounded-[var(--radius-2xl)] hover:translate-y-[-2px] hover:brightness-110 shadow-[var(--shadow-sm)] hover:shadow-[0_4px_8px_var(--shadow-color)] active:translate-y-0 active:scale-[0.98] transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
                         >
-                            {isValidating ? '验证中...' : '登录'}
+                            {isValidating ? '驗證中...' : '登入'}
                         </button>
                     </div>
                 </form>
