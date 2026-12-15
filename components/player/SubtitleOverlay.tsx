@@ -43,6 +43,25 @@ export function SubtitleOverlay({ videoTitle, currentTime }: {
   const [offset, setOffset] = useState(() => loadSaved(videoTitle)?.offset ?? 0);
   const [msg, setMsg] = useState('');
   const fileRef = useRef<HTMLInputElement>(null);
+  // Scale subtitle font with player width so fullscreen (wider container)
+  // shows proportionally larger text instead of the same fixed px.
+  const overlayRef = useRef<HTMLDivElement>(null);
+  const [overlayW, setOverlayW] = useState(0);
+  useEffect(() => {
+    const el = overlayRef.current;
+    if (!el || typeof ResizeObserver === 'undefined') return;
+    const ro = new ResizeObserver(entries => {
+      const w = entries[0]?.contentRect.width || 0;
+      if (w) setOverlayW(w);
+    });
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [cues.length]);
+  // fontSize is the preferred size at ~800px player width; scale linearly,
+  // clamped so small embeds stay readable and fullscreen doesn't explode.
+  const effFontSize = overlayW
+    ? Math.round(Math.min(fontSize * 2.4, Math.max(fontSize * 0.75, fontSize * overlayW / 800)))
+    : fontSize;
 
   // Title can change when switching grouped sources (different naming);
   // never wipe a user-selected subtitle for that. Restore saved cues for
@@ -126,11 +145,11 @@ export function SubtitleOverlay({ videoTitle, currentTime }: {
   return (
     <>
       {cues.length > 0 && (
-        <div className="absolute left-0 right-0 bottom-0 z-20 pointer-events-none" style={{ height: '18%', minHeight: '3.4em', fontSize }}>
+        <div ref={overlayRef} className="absolute left-0 right-0 bottom-0 z-20 pointer-events-none" style={{ height: '18%', minHeight: '3.4em', fontSize: effFontSize }}>
           <div
             className="w-full h-full flex items-center justify-center text-center font-semibold text-white whitespace-pre-line px-4 py-2"
             style={{
-              fontSize, lineHeight: 1.35,
+              fontSize: effFontSize, lineHeight: 1.35,
               background: 'rgba(0,0,0,0.97)',
               backdropFilter: 'blur(8px)', WebkitBackdropFilter: 'blur(8px)',
               textShadow: '0 1px 2px #000',
