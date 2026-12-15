@@ -153,7 +153,7 @@ export function AccountSettings() {
   if (!hasAuth && !session) return null;
 
   return (
-    <SettingsSection title="账户管理" description="查看当前登录用户信息和账户配置。">
+    <SettingsSection title="帳戶管理" description="查看目前登入使用者資訊和帳戶設定。">
       <div className="space-y-6">
         {/* Current User Info */}
         {session && (
@@ -167,7 +167,7 @@ export function AccountSettings() {
                 <div className="flex items-center gap-1.5">
                   <Shield size={12} className={session.role === 'super_admin' || session.role === 'admin' ? 'text-[var(--accent-color)]' : 'text-[var(--text-color-secondary)]'} />
                   <span className="text-xs text-[var(--text-color-secondary)]">
-                    {session.role === 'super_admin' ? '超级管理员' : session.role === 'admin' ? '管理员' : '观众'}
+                    {session.role === 'super_admin' ? '超級管理員' : session.role === 'admin' ? '管理員' : '觀眾'}
                   </span>
                 </div>
               </div>
@@ -179,7 +179,7 @@ export function AccountSettings() {
                 className="flex items-center gap-2 px-3 py-1.5 text-sm bg-[var(--glass-bg)] border border-[var(--glass-border)] rounded-[var(--radius-full)] text-[var(--text-color-secondary)] hover:text-red-500 hover:border-red-500/30 transition-all duration-200 cursor-pointer"
               >
                 <LogOut size={14} />
-                退出登录
+                登出
               </button>
             </div>
           </div>
@@ -190,7 +190,7 @@ export function AccountSettings() {
           <div>
             <h3 className="text-sm font-medium text-[var(--text-color)] mb-3 flex items-center gap-2">
               <Icons.Users size={16} className="text-[var(--accent-color)]" />
-              已配置的账户
+              已設定的帳戶
             </h3>
             <div className="space-y-2">
               {accounts.map((account, index) => {
@@ -211,12 +211,12 @@ export function AccountSettings() {
                           ? 'bg-[var(--accent-color)]/10 text-[var(--accent-color)]'
                           : 'bg-[var(--glass-bg)] text-[var(--text-color-secondary)] border border-[var(--glass-border)]'
                         }`}>
-                        {account.role === 'super_admin' ? '超级管理员' : account.role === 'admin' ? '管理员' : '观众'}
+                        {account.role === 'super_admin' ? '超級管理員' : account.role === 'admin' ? '管理員' : '觀眾'}
                       </span>
                       <button
                         onClick={() => handleRemoveAccount(index)}
                         className="p-1 text-[var(--text-color-secondary)] hover:text-red-500 transition-colors cursor-pointer"
-                        title="移除账户"
+                        title="移除帳戶"
                       >
                         <Icons.Trash size={14} />
                       </button>
@@ -230,20 +230,20 @@ export function AccountSettings() {
             {removedAccounts.size > 0 && (
               <div className="mt-3 p-3 bg-amber-500/10 border border-amber-500/20 rounded-[var(--radius-2xl)]">
                 <p className="text-xs text-amber-400">
-                  已标记移除 {removedAccounts.size} 个账户。请使用下方配置生成器生成新的 <code className="px-1 py-0.5 bg-black/20 rounded text-[10px]">ACCOUNTS</code> 环境变量值并更新部署配置。
+                  已標記移除 {removedAccounts.size} 個帳戶。請使用下方設定產生器產生新的 <code className="px-1 py-0.5 bg-black/20 rounded text-[10px]">ACCOUNTS</code> 環境變數值並更新部署設定。
                 </p>
                 <div className="flex gap-2 mt-2 flex-wrap">
                   <button
                     onClick={loadExistingAccounts}
                     className="text-xs px-3 py-1 bg-amber-500/20 hover:bg-amber-500/30 text-amber-400 rounded-[var(--radius-2xl)] transition-colors cursor-pointer"
                   >
-                    生成新配置
+                    產生新設定
                   </button>
                   <button
                     onClick={() => setRemovedAccounts(new Set())}
                     className="text-xs px-3 py-1 bg-[var(--glass-bg)] border border-[var(--glass-border)] text-[var(--text-color-secondary)] hover:text-[var(--text-color)] rounded-[var(--radius-2xl)] transition-colors cursor-pointer"
                   >
-                    撤销
+                    撤銷
                   </button>
                 </div>
               </div>
@@ -257,7 +257,7 @@ export function AccountSettings() {
             <div className="flex items-center justify-between mb-3">
               <h3 className="text-sm font-medium text-[var(--text-color)] flex items-center gap-2">
                 <Icons.Settings size={16} className="text-[var(--accent-color)]" />
-                配置生成器
+                設定產生器
               </h3>
               <div className="flex items-center gap-2">
                 {!showConfigGen && accounts.length > 0 && (
@@ -265,14 +265,14 @@ export function AccountSettings() {
                     onClick={loadExistingAccounts}
                     className="text-xs text-[var(--text-color-secondary)] hover:text-[var(--accent-color)] transition-colors cursor-pointer"
                   >
-                    导入现有账户
+                    匯入現有帳戶
                   </button>
                 )}
                 <button
                   onClick={() => setShowConfigGen(!showConfigGen)}
                   className="text-xs text-[var(--accent-color)] hover:underline cursor-pointer"
                 >
-                  {showConfigGen ? '收起' : '展开'}
+                  {showConfigGen ? '收起' : '展開'}
                 </button>
               </div>
             </div>
@@ -280,10 +280,10 @@ export function AccountSettings() {
             {showConfigGen && (
               <div className="space-y-4 p-4 bg-[var(--glass-bg)] border border-[var(--glass-border)] rounded-[var(--radius-2xl)]">
                 <p className="text-xs text-[var(--text-color-secondary)]">
-                  添加账户条目后，将生成的 <code className="px-1 py-0.5 bg-[var(--glass-bg)] rounded text-[10px]">ACCOUNTS</code> 环境变量值复制到部署配置中。
+                  新增帳戶條目後，將產生的 <code className="px-1 py-0.5 bg-[var(--glass-bg)] rounded text-[10px]">ACCOUNTS</code> 環境變數值復制到部署設定中。
                   {configEntries.some(e => !e.password && e.name) && (
                     <span className="text-amber-400 block mt-1">
-                      注意：导入的账户需要重新输入密码。
+                      注意：匯入的帳戶需要重新輸入密碼。
                     </span>
                   )}
                 </p>
@@ -295,7 +295,7 @@ export function AccountSettings() {
                       <div className="flex gap-2 flex-wrap">
                         <input
                           type="text"
-                          placeholder="密码"
+                          placeholder="密碼"
                           value={entry.password}
                           onChange={(e) => updateConfigEntry(index, 'password', e.target.value)}
                           className={`flex-1 px-3 py-1.5 bg-[var(--glass-bg)] border rounded-[var(--radius-2xl)] text-sm text-[var(--text-color)] placeholder:text-[var(--text-color-secondary)]/50 focus:outline-none focus:border-[var(--accent-color)] ${!entry.password && entry.name ? 'border-amber-500/50' : 'border-[var(--glass-border)]'
@@ -303,7 +303,7 @@ export function AccountSettings() {
                         />
                         <input
                           type="text"
-                          placeholder="名称"
+                          placeholder="名稱"
                           value={entry.name}
                           onChange={(e) => updateConfigEntry(index, 'name', e.target.value)}
                           className="flex-1 px-3 py-1.5 bg-[var(--glass-bg)] border border-[var(--glass-border)] rounded-[var(--radius-2xl)] text-sm text-[var(--text-color)] placeholder:text-[var(--text-color-secondary)]/50 focus:outline-none focus:border-[var(--accent-color)]"
@@ -313,9 +313,9 @@ export function AccountSettings() {
                           onChange={(e) => updateConfigEntry(index, 'role', e.target.value)}
                           className="px-2 py-1.5 bg-[var(--glass-bg)] border border-[var(--glass-border)] rounded-[var(--radius-2xl)] text-xs text-[var(--text-color)] focus:outline-none focus:border-[var(--accent-color)]"
                         >
-                          <option value="viewer">观众</option>
-                          <option value="admin">管理员</option>
-                          <option value="super_admin">超级管理员</option>
+                          <option value="viewer">觀眾</option>
+                          <option value="admin">管理員</option>
+                          <option value="super_admin">超級管理員</option>
                         </select>
                       </div>
                       {/* Custom permissions: show only those not in the selected role */}
@@ -357,14 +357,14 @@ export function AccountSettings() {
                   className="flex items-center gap-1.5 px-3 py-1.5 text-xs bg-[var(--glass-bg)] border border-[var(--glass-border)] border-dashed rounded-[var(--radius-2xl)] text-[var(--text-color-secondary)] hover:text-[var(--accent-color)] hover:border-[var(--accent-color)]/30 transition-all w-full justify-center cursor-pointer"
                 >
                   <Icons.Plus size={12} />
-                  添加账户
+                  新增帳戶
                 </button>
 
                 {/* Generated Output */}
                 {configEntries.length > 0 && configEntries.some(e => e.password && e.name) && (
                   <div className="space-y-2">
                     <label className="text-xs font-medium text-[var(--text-color)]">
-                      生成的 ACCOUNTS 值：
+                      產生的 ACCOUNTS 值：
                     </label>
                     <div className="flex gap-2 flex-wrap">
                       <code className="flex-1 px-3 py-2 bg-black/20 border border-[var(--glass-border)] rounded-[var(--radius-2xl)] text-xs text-[var(--text-color)] break-all select-all">
@@ -375,7 +375,7 @@ export function AccountSettings() {
                         className="px-3 py-2 bg-[var(--accent-color)] text-white rounded-[var(--radius-2xl)] text-xs hover:opacity-90 transition-all cursor-pointer flex items-center gap-1 flex-shrink-0"
                       >
                         <Icons.Copy size={12} />
-                        {copied ? '已复制' : '复制'}
+                        {copied ? '已復制' : '復制'}
                       </button>
                     </div>
                   </div>
@@ -390,11 +390,11 @@ export function AccountSettings() {
           <Info className="text-[var(--text-color-secondary)] shrink-0 mt-0.5" size={16} />
           <div className="space-y-1">
             <p className="text-xs text-[var(--text-color-secondary)]">
-              账户通过环境变量配置：
+              帳戶通過環境變數設定：
             </p>
             <div className="text-xs text-[var(--text-color-secondary)] space-y-0.5">
-              <p><code className="px-1 py-0.5 bg-[var(--glass-bg)] rounded text-[10px]">ADMIN_PASSWORD</code> — 单管理员密码</p>
-              <p><code className="px-1 py-0.5 bg-[var(--glass-bg)] rounded text-[10px]">ACCOUNTS</code> — 多账户（密码:名称[:角色[:权限1|权限2]]）</p>
+              <p><code className="px-1 py-0.5 bg-[var(--glass-bg)] rounded text-[10px]">ADMIN_PASSWORD</code> — 單管理員密碼</p>
+              <p><code className="px-1 py-0.5 bg-[var(--glass-bg)] rounded text-[10px]">ACCOUNTS</code> — 多帳戶（密碼:名稱[:角色[:權限1|權限2]]）</p>
             </div>
           </div>
         </div>
