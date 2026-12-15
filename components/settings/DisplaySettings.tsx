@@ -27,21 +27,21 @@ export function DisplaySettings({
 }: DisplaySettingsProps) {
     return (
         <div className="bg-[var(--glass-bg)] border border-[var(--glass-border)] rounded-[var(--radius-2xl)] shadow-[var(--shadow-sm)] p-6 mb-6">
-            <h2 className="text-xl font-semibold text-[var(--text-color)] mb-4">显示设置</h2>
+            <h2 className="text-xl font-semibold text-[var(--text-color)] mb-4">顯示設定</h2>
 
             {/* Remember Scroll Position Toggle */}
             <div className="mb-6">
                 <div className="flex items-center justify-between">
                     <div>
-                        <h3 className="font-medium text-[var(--text-color)]">记住滚动位置</h3>
+                        <h3 className="font-medium text-[var(--text-color)]">記住捲動位置</h3>
                         <p className="text-sm text-[var(--text-color-secondary)] mt-1">
-                            退出或刷新页面后，自动恢复到之前的滚动位置
+                            退出或重新整理頁面後，自動還原到之前的捲動位置
                         </p>
                     </div>
                     <Switch
                         checked={rememberScrollPosition}
                         onChange={onRememberScrollPositionChange}
-                        ariaLabel="记住滚动位置开关"
+                        ariaLabel="記住捲動位置開關"
                     />
                 </div>
             </div>
@@ -50,15 +50,15 @@ export function DisplaySettings({
             <div className="mb-6">
                 <div className="flex items-center justify-between">
                     <div>
-                        <h3 className="font-medium text-[var(--text-color)]">实时延迟显示</h3>
+                        <h3 className="font-medium text-[var(--text-color)]">實時延遲顯示</h3>
                         <p className="text-sm text-[var(--text-color-secondary)] mt-1">
-                            开启后，搜索结果中的延迟数值会每 5 秒更新一次
+                            開啓後，搜尋結果中的延遲數值會每 5 秒更新一次
                         </p>
                     </div>
                     <Switch
                         checked={realtimeLatency}
                         onChange={onRealtimeLatencyChange}
-                        ariaLabel="实时延迟显示开关"
+                        ariaLabel="實時延遲顯示開關"
                     />
                 </div>
             </div>
