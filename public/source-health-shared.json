@@ -1,0 +1,81 @@
+{
+ "updatedAt": 1797329194406,
+ "disabled": [
+  {
+   "id": "wolong",
+   "name": "卧龙资源",
+   "baseUrl": "https://wolongzyw.com/api.php/provide/vod"
+  },
+  {
+   "id": "wangwang",
+   "name": "旺旺资源",
+   "baseUrl": "https://wwzy.tv/api.php/provide/vod"
+  },
+  {
+   "id": "wolong2",
+   "name": "卧龙采集",
+   "baseUrl": "https://collect.wolongzyw.com/api.php/provide/vod"
+  },
+  {
+   "id": "wolongcc",
+   "name": "卧龙CC",
+   "baseUrl": "https://collect.wolongzy.cc/api.php/provide/vod"
+  },
+  {
+   "id": "wangwangapi",
+   "name": "旺旺API",
+   "baseUrl": "https://api.wwzy.tv/api.php/provide/vod"
+  },
+  {
+   "id": "suoni",
+   "name": "索尼资源",
+   "baseUrl": "https://suoniapi.com/api.php/provide/vod"
+  },
+  {
+   "id": "maotai",
+   "name": "茅台资源",
+   "baseUrl": "https://caiji.maotaizy.cc/api.php/provide/vod"
+  },
+  {
+   "id": "dbzy",
+   "name": "豆瓣资源",
+   "baseUrl": "https://dbzy.tv/api.php/provide/vod"
+  },
+  {
+   "id": "subo",
+   "name": "速博资源",
+   "baseUrl": "https://subocaiji.com/api.php/provide/vod"
+  },
+  {
+   "id": "jinying",
+   "name": "金鹰点播",
+   "baseUrl": "https://jinyingzy.com/api.php/provide/vod"
+  },
+  {
+   "id": "shandian",
+   "name": "閃電资源",
+   "baseUrl": "https://sdzyapi.com/api.php/provide/vod"
+  },
+  {
+   "id": "piaoling",
+   "name": "飘零资源",
+   "baseUrl": "https://p2100.net/api.php/provide/vod"
+  },
+  {
+   "id": "modudongman",
+   "name": "魔都动漫",
+   "baseUrl": "https://caiji.moduapi.cc/api.php/provide/vod"
+  },
+  {
+   "id": "hongniu3",
+   "name": "红牛资源3",
+   "baseUrl": "https://www.hongniuzy3.com/api.php/provide/vod"
+  },
+  {
+   "id": "suonisd",
+   "name": "索尼-闪电",
+   "baseUrl": "https://xsd.sdzyapi.com/api.php/provide/vod"
+  }
+ ],
+ "added": []
+}
