@@ -7,6 +7,9 @@ export const runtime = 'edge';
 // after passing the same probe as existing sources.
 const CANDIDATE_URL =
   'https://raw.githubusercontent.com/hafrey1/LunaTV-config/refs/heads/main/jin18.json';
+// Premium candidate pool: full LunaTV-config, adult-marked (🔞) entries only.
+const PREMIUM_CANDIDATE_URL =
+  'https://raw.githubusercontent.com/hafrey1/LunaTV-config/refs/heads/main/LunaTV-config.json';
 
 interface ProbeInput { id: string; name: string; baseUrl: string }
 interface ProbeResult extends ProbeInput { ok: boolean; latencyMs: number; error?: string }
@@ -67,13 +70,14 @@ async function probeAll(inputs: ProbeInput[], concurrency = 8): Promise<ProbeRes
   return results;
 }
 
-async function fetchCandidates(): Promise<ProbeInput[]> {
+async function fetchCandidates(group: string): Promise<ProbeInput[]> {
   try {
-    const res = await fetch(CANDIDATE_URL, { signal: AbortSignal.timeout(10000) });
+    const res = await fetch(group === 'premium' ? PREMIUM_CANDIDATE_URL : CANDIDATE_URL, { signal: AbortSignal.timeout(10000) });
     if (!res.ok) return [];
     const data = await res.json() as { api_site?: Record<string, { name?: string; api?: string }> };
     return Object.entries(data.api_site || {})
       .filter(([, v]) => v && typeof v.api === 'string')
+      .filter(([, v]) => group !== 'premium' || String(v.name || '').includes('🔞'))
       .map(([key, v]) => ({
         id: `auto-${key}`,
         name: String(v.name || key).replace(/^[🎬🔞\s-]+/, '').trim() || key,
@@ -83,7 +87,7 @@ async function fetchCandidates(): Promise<ProbeInput[]> {
 }
 
 export async function POST(request: NextRequest) {
-  let body: { sources?: ProbeInput[]; includeCandidates?: boolean };
+  let body: { sources?: ProbeInput[]; includeCandidates?: boolean; group?: string };
   try { body = await request.json(); } catch {
     return NextResponse.json({ error: 'invalid-json' }, { status: 400 });
   }
@@ -97,7 +101,7 @@ export async function POST(request: NextRequest) {
   let candidates: ProbeResult[] = [];
   if (body.includeCandidates) {
     const known = new Set(sources.map(s => s.baseUrl.replace(/\/+$/, '').toLowerCase()));
-    const pool = (await fetchCandidates())
+    const pool = (await fetchCandidates(body.group === 'premium' ? 'premium' : 'normal'))
       .filter(c => !known.has(c.baseUrl.replace(/\/+$/, '').toLowerCase()))
       .slice(0, 40);
     candidates = (await probeAll(pool)).filter(c => c.ok);
