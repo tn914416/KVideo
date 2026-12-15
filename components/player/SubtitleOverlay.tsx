@@ -254,11 +254,16 @@ export function SubtitleOverlay({ videoTitle, currentTime }: {
       {syncIdx !== null && cues[syncIdx] && (
         <div
           className="absolute left-1/2 -translate-x-1/2 z-50 rounded-2xl bg-black/90 text-white backdrop-blur-md shadow-2xl overflow-y-auto"
+          onTouchStart={e => e.stopPropagation()}
+          onTouchMove={e => e.stopPropagation()}
           style={{
             bottom: compactSync ? '16%' : '24%',
             width: tinySync ? 'min(92%,320px)' : compactSync ? 'min(88%,400px)' : 'min(80%,520px)',
             maxHeight: compactSync ? '62%' : '70%',
             padding: tinySync ? 10 : compactSync ? 12 : 16,
+            touchAction: 'pan-y',
+            overscrollBehavior: 'contain',
+            WebkitOverflowScrolling: 'touch',
           }}
         >
           <div className="text-green-300 mb-1 leading-snug" style={{ fontSize: tinySync ? 11 : 12 }}>🎯 對嘴校正：聽到這句台詞開始、或內嵌字幕出現這句時，立刻按按鈕（或 Enter）</div>
@@ -281,7 +286,22 @@ export function SubtitleOverlay({ videoTitle, currentTime }: {
           onClick={() => { setOpen(o => !o); if (!results && !loading) search(); }}
         >字幕{cues.length ? ' ✓' : ''}</button>
         {open && (
-          <div className="mt-2 overflow-auto rounded-xl bg-black/85 text-white p-3 backdrop-blur-md" style={{ width: tinySync ? 'min(86vw,300px)' : compactSync ? 'min(88vw,340px)' : 'min(88vw,380px)', maxHeight: compactSync ? '58vh' : '65vh' }}>
+          <div
+            className="mt-2 overflow-y-auto rounded-xl bg-black/85 text-white p-3 backdrop-blur-md"
+            onTouchStart={e => e.stopPropagation()}
+            onTouchMove={e => e.stopPropagation()}
+            onWheel={e => e.stopPropagation()}
+            style={{
+              width: tinySync ? 'min(86vw,300px)' : compactSync ? 'min(88vw,340px)' : 'min(88vw,380px)',
+              // Rendered outside the player's overflow-hidden clip (see
+              // DesktopVideoPlayer), so vh height is reachable and the
+              // panel scrolls on mobile instead of being clipped/frozen.
+              maxHeight: compactSync ? '58dvh' : '65dvh',
+              touchAction: 'pan-y',
+              overscrollBehavior: 'contain',
+              WebkitOverflowScrolling: 'touch',
+            }}
+          >
             <div className="flex items-center gap-2 mb-2">
               <span className="text-sm font-semibold flex-1">外掛字幕</span>
               <button className={btn} onClick={() => setFontSize(s => Math.max(14, s - 2))}>A-</button>
