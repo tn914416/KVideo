@@ -84,9 +84,12 @@ export function SubtitleOverlay({ videoTitle, currentTime }: {
   // Scale subtitle font with player width so fullscreen (wider container)
   // shows proportionally larger text instead of the same fixed px.
   const overlayRef = useRef<HTMLDivElement>(null);
+  const measureRef = useRef<HTMLDivElement>(null);
   const [playerSize, setPlayerSize] = useState({ w: 0, h: 0 });
   useEffect(() => {
-    const el = overlayRef.current?.parentElement;
+    // measureRef (subtitle button) is always mounted, so player size is
+    // known before cues load; overlayRef only exists once cues are set.
+    const el = measureRef.current?.parentElement || overlayRef.current?.parentElement;
     if (!el || typeof ResizeObserver === 'undefined') return;
     const ro = new ResizeObserver(entries => {
       const r = entries[0]?.contentRect;
@@ -94,7 +97,7 @@ export function SubtitleOverlay({ videoTitle, currentTime }: {
     });
     ro.observe(el);
     return () => ro.disconnect();
-  }, [cues.length]);
+  }, []);
   const text = useMemo(
     () => (cues.length ? cueAt(cues, currentTime + offset) : ''),
     [cues, currentTime, offset]
@@ -214,6 +217,11 @@ export function SubtitleOverlay({ videoTitle, currentTime }: {
   }, [syncIdx, currentTime, cues]);
 
   const btn = 'px-2 py-1 rounded bg-white/10 hover:bg-white/20 text-xs';
+  // Calibration box scales with the PLAYER size (not viewport): in a small
+  // window or on mobile the player may be ~360px wide while vw is large,
+  // and the old fixed 520px box covered most of the picture.
+  const compactSync = playerSize.w > 0 && (playerSize.w < 760 || playerSize.h < 440);
+  const tinySync = playerSize.w > 0 && playerSize.w < 480;
   // offset > 0: subtitle shown earlier (提前); offset < 0: shown later (延後)
   const fmtOffset = (o: number) => {
     if (!o) return '0 秒';
@@ -244,27 +252,36 @@ export function SubtitleOverlay({ videoTitle, currentTime }: {
         <div className="absolute left-1/2 -translate-x-1/2 bottom-[24%] z-50 rounded-full bg-black/85 text-green-300 text-sm px-4 py-2 backdrop-blur-md">{msg}</div>
       )}
       {syncIdx !== null && cues[syncIdx] && (
-        <div className="absolute left-1/2 -translate-x-1/2 bottom-[24%] z-50 w-[min(92vw,520px)] rounded-2xl bg-black/90 text-white p-4 backdrop-blur-md shadow-2xl">
-          <div className="text-xs text-green-300 mb-1">🎯 對嘴校正：聽到這句台詞開始、或內嵌字幕出現這句時，立刻按大按鈕（或 Enter）</div>
-          <div className="text-xl font-bold whitespace-pre-line my-2">{cues[syncIdx].text}</div>
+        <div
+          className="absolute left-1/2 -translate-x-1/2 z-50 rounded-2xl bg-black/90 text-white backdrop-blur-md shadow-2xl overflow-y-auto"
+          style={{
+            bottom: compactSync ? '16%' : '24%',
+            width: tinySync ? 'min(92%,320px)' : compactSync ? 'min(88%,400px)' : 'min(80%,520px)',
+            maxHeight: compactSync ? '62%' : '70%',
+            padding: tinySync ? 10 : compactSync ? 12 : 16,
+          }}
+        >
+          <div className="text-green-300 mb-1 leading-snug" style={{ fontSize: tinySync ? 11 : 12 }}>🎯 對嘴校正：聽到這句台詞開始、或內嵌字幕出現這句時，立刻按按鈕（或 Enter）</div>
+          <div className="font-bold whitespace-pre-line" style={{ fontSize: tinySync ? 15 : compactSync ? 17 : 20, margin: compactSync ? '6px 0' : '8px 0' }}>{cues[syncIdx].text}</div>
           <button
-            className="w-full px-4 py-3 rounded-xl bg-green-600 hover:bg-green-500 text-lg font-bold"
+            className="w-full rounded-xl bg-green-600 hover:bg-green-500 font-bold"
+            style={{ padding: tinySync ? '8px 12px' : compactSync ? '10px 14px' : '12px 16px', fontSize: tinySync ? 15 : compactSync ? 16 : 18 }}
             onClick={applySync}
           >就是現在！</button>
-          <div className="flex gap-2 mt-2">
+          <div className="flex gap-2" style={{ marginTop: compactSync ? 6 : 8 }}>
             <button className={btn} onClick={() => setSyncIdx(i => Math.max(0, (i ?? 1) - 1))}>上一句</button>
             <button className={btn} onClick={() => setSyncIdx(i => Math.min(cues.length - 1, (i ?? 0) + 1))}>換下一句</button>
             <button className={`${btn} ml-auto`} onClick={() => setSyncIdx(null)}>取消</button>
           </div>
         </div>
       )}
-      <div className="absolute top-3 left-3 z-40">
+      <div ref={measureRef} className="absolute top-3 left-3 z-40">
         <button
           className="px-3 py-1.5 rounded-full bg-black/60 text-white text-sm backdrop-blur-md hover:bg-black/80"
           onClick={() => { setOpen(o => !o); if (!results && !loading) search(); }}
         >字幕{cues.length ? ' ✓' : ''}</button>
         {open && (
-          <div className="mt-2 w-[min(88vw,380px)] max-h-[65vh] overflow-auto rounded-xl bg-black/85 text-white p-3 backdrop-blur-md">
+          <div className="mt-2 overflow-auto rounded-xl bg-black/85 text-white p-3 backdrop-blur-md" style={{ width: tinySync ? 'min(86vw,300px)' : compactSync ? 'min(88vw,340px)' : 'min(88vw,380px)', maxHeight: compactSync ? '58vh' : '65vh' }}>
             <div className="flex items-center gap-2 mb-2">
               <span className="text-sm font-semibold flex-1">外掛字幕</span>
               <button className={btn} onClick={() => setFontSize(s => Math.max(14, s - 2))}>A-</button>
