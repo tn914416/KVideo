@@ -46,22 +46,36 @@ export function SubtitleOverlay({ videoTitle, currentTime }: {
   // Scale subtitle font with player width so fullscreen (wider container)
   // shows proportionally larger text instead of the same fixed px.
   const overlayRef = useRef<HTMLDivElement>(null);
-  const [overlayW, setOverlayW] = useState(0);
+  const [playerSize, setPlayerSize] = useState({ w: 0, h: 0 });
   useEffect(() => {
-    const el = overlayRef.current;
+    const el = overlayRef.current?.parentElement;
     if (!el || typeof ResizeObserver === 'undefined') return;
     const ro = new ResizeObserver(entries => {
-      const w = entries[0]?.contentRect.width || 0;
-      if (w) setOverlayW(w);
+      const r = entries[0]?.contentRect;
+      if (r?.width) setPlayerSize({ w: r.width, h: r.height });
     });
     ro.observe(el);
     return () => ro.disconnect();
   }, [cues.length]);
-  // fontSize is the preferred size at ~800px player width; scale linearly,
-  // clamped so small embeds stay readable and fullscreen doesn't explode.
-  const effFontSize = overlayW
-    ? Math.round(Math.min(fontSize * 2.4, Math.max(fontSize * 0.75, fontSize * overlayW / 800)))
+  const text = useMemo(
+    () => (cues.length ? cueAt(cues, currentTime + offset) : ''),
+    [cues, currentTime, offset]
+  );
+  // Font fills the black band: band height is derived from the font with
+  // only slim padding (lines*1.2 + 0.3em), and the font is enlarged 1.3x
+  // over the width-scaled size, capped by longest-line width and by the
+  // band staying within 22% of player height so text never overflows.
+  const subLines = text ? text.split('\n').slice(0, 3) : [''];
+  const lineCount = subLines.length;
+  const longest = Math.max(1, ...subLines.map(l =>
+    [...l].reduce((n, ch) => n + (ch.charCodeAt(0) > 255 ? 1 : 0.55), 0)));
+  const scaled = playerSize.w
+    ? Math.min(fontSize * 2.4, Math.max(fontSize * 0.75, fontSize * playerSize.w / 800))
     : fontSize;
+  const byWidth = playerSize.w ? (playerSize.w - 40) / longest : Infinity;
+  const byHeight = playerSize.h ? (playerSize.h * 0.22) / (lineCount * 1.2 + 0.3) : Infinity;
+  const effFontSize = Math.max(12, Math.floor(Math.min(scaled * 1.3, byWidth, byHeight)));
+  const bandHeight = Math.round(effFontSize * (lineCount * 1.2 + 0.3));
 
   // Title can change when switching grouped sources (different naming);
   // never wipe a user-selected subtitle for that. Restore saved cues for
@@ -81,11 +95,6 @@ export function SubtitleOverlay({ videoTitle, currentTime }: {
   useEffect(() => {
     if (cues.length) saveSaved(videoTitle, { cues, name: activeName, offset, fontSize });
   }, [cues, activeName, offset, fontSize, videoTitle]);
-
-  const text = useMemo(
-    () => (cues.length ? cueAt(cues, currentTime + offset) : ''),
-    [cues, currentTime, offset]
-  );
 
   const [query, setQuery] = useState('');
   useEffect(() => { setQuery(videoTitle); }, [videoTitle]);
@@ -145,11 +154,11 @@ export function SubtitleOverlay({ videoTitle, currentTime }: {
   return (
     <>
       {cues.length > 0 && (
-        <div ref={overlayRef} className="absolute left-0 right-0 bottom-0 z-20 pointer-events-none" style={{ height: Math.round(effFontSize * ((text ? Math.min(3, text.split('\n').length) : 1) * 1.35 + 0.7)), maxHeight: '22%', fontSize: effFontSize }}>
+        <div ref={overlayRef} className="absolute left-0 right-0 bottom-0 z-20 pointer-events-none" style={{ height: bandHeight, maxHeight: '22%', fontSize: effFontSize }}>
           <div
-            className="w-full h-full flex items-center justify-center text-center font-semibold text-white whitespace-pre-line px-4 py-2"
+            className="w-full h-full flex items-center justify-center text-center font-semibold text-white whitespace-pre-line px-4 py-1 overflow-hidden"
             style={{
-              fontSize: effFontSize, lineHeight: 1.35,
+              fontSize: effFontSize, lineHeight: 1.2,
               background: 'rgba(0,0,0,0.97)',
               backdropFilter: 'blur(8px)', WebkitBackdropFilter: 'blur(8px)',
               textShadow: '0 1px 2px #000',
