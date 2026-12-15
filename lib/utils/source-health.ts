@@ -16,20 +16,21 @@ const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
 
 interface HealthState { lastCheckedAt: number; failCounts: Record<string, number>; autoDisabled: string[] }
 
-function loadState(): HealthState {
+function stateKey(group: string) { return group === 'premium' ? `${STATE_KEY}-premium` : STATE_KEY; }
+function loadState(group = 'normal'): HealthState {
   try {
-    const raw = localStorage.getItem(STATE_KEY);
+    const raw = localStorage.getItem(stateKey(group));
     if (raw) { const p = JSON.parse(raw); return { lastCheckedAt: p.lastCheckedAt || 0, failCounts: p.failCounts || {}, autoDisabled: p.autoDisabled || [] }; }
   } catch { /* ignore */ }
   return { lastCheckedAt: 0, failCounts: {}, autoDisabled: [] };
 }
-function saveState(s: HealthState) {
-  try { localStorage.setItem(STATE_KEY, JSON.stringify(s)); } catch { /* ignore */ }
+function saveState(s: HealthState, group = 'normal') {
+  try { localStorage.setItem(stateKey(group), JSON.stringify(s)); } catch { /* ignore */ }
 }
 
-export function isHealthCheckDue(): boolean {
+export function isHealthCheckDue(group: 'normal' | 'premium' = 'normal'): boolean {
   if (typeof window === 'undefined') return false;
-  return Date.now() - loadState().lastCheckedAt > WEEK_MS;
+  return Date.now() - loadState(group).lastCheckedAt > WEEK_MS;
 }
 
 /**
@@ -42,6 +43,7 @@ export function isHealthCheckDue(): boolean {
 export async function runSourceHealthCheck(
   sources: VideoSource[],
   includeCandidates = true,
+  group: 'normal' | 'premium' = 'normal',
 ): Promise<{ sources: VideoSource[]; report: SourceHealthReport; disabled: string[]; added: string[] } | null> {
   let report: SourceHealthReport;
   try {
@@ -51,13 +53,14 @@ export async function runSourceHealthCheck(
       body: JSON.stringify({
         sources: sources.map(s => ({ id: s.id, name: s.name, baseUrl: s.baseUrl })),
         includeCandidates,
+        group,
       }),
     });
     if (!res.ok) return null;
     report = await res.json();
   } catch { return null; }
 
-  const state = loadState();
+  const state = loadState(group);
   const byId = new Map(report.results.map(r => [r.id, r]));
   const disabled: string[] = [];
   const updated = sources.map(s => {
@@ -88,13 +91,13 @@ export async function runSourceHealthCheck(
     updated.push({
       id: c.id, name: c.name, baseUrl: c.baseUrl,
       searchPath: '', detailPath: '', enabled: true,
-      priority: updated.length + 1, group: 'normal',
+      priority: updated.length + 1, group,
     });
     added.push(c.name);
   }
 
   state.lastCheckedAt = report.checkedAt;
-  saveState(state);
+  saveState(state, group);
   return { sources: updated, report, disabled, added };
 }
 
@@ -111,13 +114,14 @@ export function markManualOverride(baseUrl: string) {
  *  weekly by the maintainer): on open, disable shared-dead sources and add
  *  shared verified new ones on every device/account. Sources the user
  *  toggled manually are never overridden. */
-export async function applySharedHealthStatus(sources: VideoSource[]): Promise<{ sources: VideoSource[]; disabled: string[]; added: string[] } | null> {
-  let shared: { disabled?: { name: string; baseUrl: string }[]; added?: { id: string; name: string; baseUrl: string }[] };
+export async function applySharedHealthStatus(sources: VideoSource[], group: 'normal' | 'premium' = 'normal'): Promise<{ sources: VideoSource[]; disabled: string[]; added: string[] } | null> {
+  let sharedAll: { disabled?: { name: string; baseUrl: string }[]; added?: { id: string; name: string; baseUrl: string }[]; premium?: { disabled?: { name: string; baseUrl: string }[]; added?: { id: string; name: string; baseUrl: string }[] } };
   try {
     const res = await fetch('/source-health-shared.json', { cache: 'no-cache' });
     if (!res.ok) return null;
-    shared = await res.json();
+    sharedAll = await res.json();
   } catch { return null; }
+  const shared = group === 'premium' ? (sharedAll.premium || {}) : sharedAll;
   let manual: string[] = [];
   try { manual = JSON.parse(localStorage.getItem(MANUAL_KEY) || '[]'); } catch { /* ignore */ }
   const dead = new Set((shared.disabled || []).map(d => d.baseUrl.replace(/\/+$/, '').toLowerCase()));
@@ -134,7 +138,7 @@ export async function applySharedHealthStatus(sources: VideoSource[]): Promise<{
   const added: string[] = [];
   for (const c of shared.added || []) {
     if (known.has(c.baseUrl.replace(/\/+$/, '').toLowerCase())) continue;
-    updated.push({ id: c.id, name: c.name, baseUrl: c.baseUrl, searchPath: '', detailPath: '', enabled: true, priority: updated.length + 1, group: 'normal' });
+    updated.push({ id: c.id, name: c.name, baseUrl: c.baseUrl, searchPath: '', detailPath: '', enabled: true, priority: updated.length + 1, group });
     added.push(c.name);
   }
   return { sources: updated, disabled, added };
