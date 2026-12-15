@@ -66,6 +66,10 @@ export function SubtitleOverlay({ videoTitle, currentTime }: {
   const [fontSize, setFontSize] = useState(() => loadSaved(videoTitle)?.fontSize ?? 22);
   const [offset, setOffset] = useState(() => loadSaved(videoTitle)?.offset ?? 0);
   const [msg, setMsg] = useState('');
+  // Lip-sync calibration: freeze one upcoming cue as the target; when the
+  // user hears that line start (or sees it in the burned-in subtitles) and
+  // taps, offset = cue.start - now, aligning in one tap instead of nudging.
+  const [syncIdx, setSyncIdx] = useState<number | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
   // Scale subtitle font with player width so fullscreen (wider container)
   // shows proportionally larger text instead of the same fixed px.
@@ -126,6 +130,12 @@ export function SubtitleOverlay({ videoTitle, currentTime }: {
     if (activeName) saveOffset(videoTitle, activeName, offset);
   }, [videoTitle, activeName, offset]);
 
+  useEffect(() => {
+    if (!msg) return;
+    const id = setTimeout(() => setMsg(''), 4000);
+    return () => clearTimeout(id);
+  }, [msg]);
+
   const [query, setQuery] = useState('');
   useEffect(() => { setQuery(videoTitle); }, [videoTitle]);
 
@@ -158,7 +168,7 @@ export function SubtitleOverlay({ videoTitle, currentTime }: {
       }
       const parsed = parseSubtitles(raw);
       if (!parsed.length) { setMsg('這個字幕檔解析不到內容，換一個試試'); }
-      else { setCues(parsed); setActiveName(r.fileName); setOffset(loadOffset(videoTitle, r.fileName)); setOpen(false); }
+      else { setCues(parsed); setSyncIdx(null); setActiveName(r.fileName); setOffset(loadOffset(videoTitle, r.fileName)); setOpen(false); }
     } catch { setMsg('字幕下載失敗，換一個試試'); }
     setLoading(false);
   }
@@ -166,8 +176,31 @@ export function SubtitleOverlay({ videoTitle, currentTime }: {
   async function upload(file: File) {
     const parsed = parseSubtitles(await file.text());
     if (!parsed.length) { setMsg('字幕檔解析不到內容'); return; }
-    setCues(parsed); setActiveName(file.name); setOffset(loadOffset(videoTitle, file.name)); setOpen(false);
+    setCues(parsed); setSyncIdx(null); setActiveName(file.name); setOffset(loadOffset(videoTitle, file.name)); setOpen(false);
   }
+
+  function startSync() {
+    if (!cues.length) return;
+    const t = currentTime + offset;
+    let idx = cues.findIndex(c => c.start > t + 0.5);
+    if (idx < 0) idx = cues.length - 1;
+    setSyncIdx(idx); setOpen(false);
+  }
+  function applySync() {
+    if (syncIdx === null || !cues[syncIdx]) return;
+    // +0.2s compensates human reaction time after hearing the line start.
+    const next = Math.round((cues[syncIdx].start - currentTime + 0.2) * 10) / 10;
+    setOffset(next); setSyncIdx(null);
+    setMsg(`對嘴校正完成，偏移 ${next >= 0 ? '提前' : '延後'} ${Math.abs(next)} 秒`);
+  }
+  // Enter key also confirms, so calibration works without aiming at a button.
+  useEffect(() => {
+    if (syncIdx === null) return;
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Enter') applySync(); };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [syncIdx, currentTime, cues]);
 
   const btn = 'px-2 py-1 rounded bg-white/10 hover:bg-white/20 text-xs';
   // offset > 0: subtitle shown earlier (提前); offset < 0: shown later (延後)
@@ -196,6 +229,24 @@ export function SubtitleOverlay({ videoTitle, currentTime }: {
           >{text || '\u00a0'}</div>
         </div>
       )}
+      {msg && !open && syncIdx === null && (
+        <div className="absolute left-1/2 -translate-x-1/2 bottom-[24%] z-50 rounded-full bg-black/85 text-green-300 text-sm px-4 py-2 backdrop-blur-md">{msg}</div>
+      )}
+      {syncIdx !== null && cues[syncIdx] && (
+        <div className="absolute left-1/2 -translate-x-1/2 bottom-[24%] z-50 w-[min(92vw,520px)] rounded-2xl bg-black/90 text-white p-4 backdrop-blur-md shadow-2xl">
+          <div className="text-xs text-green-300 mb-1">🎯 對嘴校正：聽到這句台詞開始、或內嵌字幕出現這句時，立刻按大按鈕（或 Enter）</div>
+          <div className="text-xl font-bold whitespace-pre-line my-2">{cues[syncIdx].text}</div>
+          <button
+            className="w-full px-4 py-3 rounded-xl bg-green-600 hover:bg-green-500 text-lg font-bold"
+            onClick={applySync}
+          >就是現在！</button>
+          <div className="flex gap-2 mt-2">
+            <button className={btn} onClick={() => setSyncIdx(i => Math.max(0, (i ?? 1) - 1))}>上一句</button>
+            <button className={btn} onClick={() => setSyncIdx(i => Math.min(cues.length - 1, (i ?? 0) + 1))}>換下一句</button>
+            <button className={`${btn} ml-auto`} onClick={() => setSyncIdx(null)}>取消</button>
+          </div>
+        </div>
+      )}
       <div className="absolute top-3 left-3 z-40">
         <button
           className="px-3 py-1.5 rounded-full bg-black/60 text-white text-sm backdrop-blur-md hover:bg-black/80"
@@ -220,7 +271,11 @@ export function SubtitleOverlay({ videoTitle, currentTime }: {
                   </button>
                 ))}
               </div>
-              <div className="text-xs text-white/50 mt-1.5">字幕比台詞早出現按「延後」，晚出現按「提前」；差很多先按 1 分/30 秒粗調，再用 10 秒/1 秒細調。偏移量會依片名＋字幕檔記住，下次打開自動套用。</div>
+              <button
+                className="mt-2 w-full px-3 py-2 rounded-lg bg-green-600 hover:bg-green-500 text-sm font-semibold disabled:opacity-40"
+                onClick={startSync} disabled={!cues.length}
+              >🎯 對嘴校正（一按對齊）</button>
+              <div className="text-xs text-white/50 mt-1.5">差很多先用「對嘴校正」一按對齊；字幕比台詞早出現按「延後」，晚出現按「提前」微調。偏移量會依片名＋字幕檔記住，下次打開自動套用。</div>
             </div>
             {activeName && <div className="text-xs text-green-300 mb-2 break-all">使用中：{activeName}
               <button className={`${btn} ml-2`} onClick={() => { setCues([]); setActiveName(''); saveSaved(videoTitle, null); }}>關閉</button></div>}
