@@ -28,7 +28,7 @@ export function PremiumContentGrid({
 }: PremiumContentGridProps) {
     // Same-title multi-source grouping as the main site: one card per
     // title+year with an "N 源" badge instead of near-identical duplicates.
-    const groups = useMemo(() => groupVideos(videos), [videos]);
+    const groups = useMemo(() => groupVideos(videos, { fuzzy: true }), [videos]);
 
     if (videos.length === 0 && !loading) {
         return <PremiumGridEmpty />;
