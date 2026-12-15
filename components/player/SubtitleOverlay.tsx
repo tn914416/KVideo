@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { parseSubtitles, cueAt, type SubtitleCue } from '@/lib/utils/subtitle';
 import { groupTitleKey } from '@/lib/utils/group-videos';
 
@@ -150,6 +151,14 @@ export function SubtitleOverlay({ videoTitle, currentTime }: {
     return () => clearTimeout(id);
   }, [msg]);
 
+  // Panel is a fixed portal overlay (see below); lock body scroll while open.
+  useEffect(() => {
+    if (!open) return;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => { document.body.style.overflow = prev; };
+  }, [open]);
+
   const [query, setQuery] = useState('');
   useEffect(() => { setQuery(videoTitle); }, [videoTitle]);
 
@@ -285,18 +294,23 @@ export function SubtitleOverlay({ videoTitle, currentTime }: {
           className="px-3 py-1.5 rounded-full bg-black/60 text-white text-sm backdrop-blur-md hover:bg-black/80"
           onClick={() => { setOpen(o => !o); if (!results && !loading) search(); }}
         >字幕{cues.length ? ' ✓' : ''}</button>
-        {open && (
+        {open && typeof document !== 'undefined' && createPortal(
+          // Fixed full-screen portal to <body>: ancestors (aspect-video
+          // player, rounded overflow-hidden wrappers) clipped the panel
+          // on mobile, hiding options below the fold with no way to scroll.
           <div
-            className="mt-2 overflow-y-auto rounded-xl bg-black/85 text-white p-3 backdrop-blur-md"
+            className="fixed inset-0 z-[9999] flex items-start justify-center bg-black/60 p-3"
+            onClick={() => setOpen(false)}
             onTouchStart={e => e.stopPropagation()}
             onTouchMove={e => e.stopPropagation()}
             onWheel={e => e.stopPropagation()}
+          >
+          <div
+            className="overflow-y-auto rounded-xl bg-black/90 text-white p-3 backdrop-blur-md shadow-2xl"
+            onClick={e => e.stopPropagation()}
             style={{
-              width: tinySync ? 'min(86vw,300px)' : compactSync ? 'min(88vw,340px)' : 'min(88vw,380px)',
-              // Rendered outside the player's overflow-hidden clip (see
-              // DesktopVideoPlayer), so vh height is reachable and the
-              // panel scrolls on mobile instead of being clipped/frozen.
-              maxHeight: compactSync ? '58dvh' : '65dvh',
+              width: 'min(94vw,420px)',
+              maxHeight: '92dvh',
               touchAction: 'pan-y',
               overscrollBehavior: 'contain',
               WebkitOverflowScrolling: 'touch',
@@ -306,6 +320,7 @@ export function SubtitleOverlay({ videoTitle, currentTime }: {
               <span className="text-sm font-semibold flex-1">外掛字幕</span>
               <button className={btn} onClick={() => setFontSize(s => Math.max(14, s - 2))}>A-</button>
               <button className={btn} onClick={() => setFontSize(s => Math.min(40, s + 2))}>A+</button>
+              <button className={btn} aria-label="關閉字幕面板" onClick={() => setOpen(false)}>✕</button>
             </div>
             <div className="mb-2 rounded-lg bg-white/5 p-2">
               <div className="flex items-center gap-2 mb-1.5">
@@ -352,6 +367,8 @@ export function SubtitleOverlay({ videoTitle, currentTime }: {
             </div>
             <div className="text-xs text-white/50 mt-2">簡體自動轉繁體；底色可遮硬字幕。時間不對用上方提前/延後按鈕調整。</div>
           </div>
+          </div>,
+          document.body
         )}
       </div>
     </>
