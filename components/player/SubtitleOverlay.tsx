@@ -117,7 +117,7 @@ export function SubtitleOverlay({ videoTitle, currentTime }: {
               </button>
             ))}
             <div className="flex gap-2 mt-2">
-              <button className={btn} onClick={search}>重新搜尋</button>
+              <button className={btn} onClick={() => search()}>重新搜尋</button>
               <button className={btn} onClick={() => fileRef.current?.click()}>上傳字幕檔</button>
               <input ref={fileRef} type="file" accept=".srt,.vtt,.ass" className="hidden"
                 onChange={e => e.target.files?.[0] && upload(e.target.files[0])} />
