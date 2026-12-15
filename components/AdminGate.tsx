@@ -15,16 +15,16 @@ function ViewerNotice() {
           </div>
 
           <div className="text-center space-y-2">
-            <h2 className="text-2xl font-bold">权限不足</h2>
-            <p className="text-[var(--text-color-secondary)]">仅管理员可修改设置</p>
+            <h2 className="text-2xl font-bold">權限不足</h2>
+            <p className="text-[var(--text-color-secondary)]">僅管理員可修改設定</p>
           </div>
 
           {session && (
             <div className="flex items-center gap-2 px-4 py-2 bg-[var(--glass-bg)] border border-[var(--glass-border)] rounded-[var(--radius-full)] text-sm">
               <User size={16} className="text-[var(--text-color-secondary)]" />
-              <span>当前用户：{session.name}</span>
+              <span>目前使用者：{session.name}</span>
               <span className="px-2 py-0.5 bg-[var(--glass-bg)] border border-[var(--glass-border)] rounded-[var(--radius-full)] text-xs text-[var(--text-color-secondary)]">
-                观众
+                觀眾
               </span>
             </div>
           )}
@@ -33,7 +33,7 @@ function ViewerNotice() {
             href={window?.location?.pathname?.includes('/premium') ? '/premium' : '/'}
             className="w-full py-3 px-4 bg-[var(--accent-color)] text-white font-bold rounded-[var(--radius-2xl)] hover:translate-y-[-2px] hover:brightness-110 shadow-[var(--shadow-sm)] hover:shadow-[0_4px_8px_var(--shadow-color)] active:translate-y-0 active:scale-[0.98] transition-all duration-200 text-center"
           >
-            返回首页
+            返回首頁
           </a>
         </div>
       </div>
