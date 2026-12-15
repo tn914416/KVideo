@@ -101,7 +101,7 @@ export function SubtitleOverlay({ videoTitle, currentTime }: {
               <button className={`${btn} ml-2`} onClick={() => { setCues([]); setActiveName(''); }}>關閉</button></div>}
             <div className="flex gap-2 mb-2">
               <input value={query} onChange={e => setQuery(e.target.value)}
-                placeholder="片名（英文原名更準）"
+                placeholder="繁體中文片名（自動對照英文原名）"
                 className="flex-1 min-w-0 rounded bg-white/10 px-2 py-1.5 text-sm outline-none" />
               <button className={btn} onClick={() => search()}>搜尋</button>
             </div>
