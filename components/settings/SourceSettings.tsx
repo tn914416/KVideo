@@ -29,10 +29,13 @@ export function SourceSettings({
         setChecking(false);
         if (!result) { setHealthMsg('檢查失敗，請稍後再試'); return; }
         onSourcesChange(result.sources);
+        // New sources are appended at the end; expand the list so they are
+        // visible immediately without a page refresh.
+        if (result.added.length) { setSearchQuery(''); setShowAllSources(true); }
         const { summary } = result.report;
         setHealthMsg(`檢查完成：${summary.ok}/${summary.total} 正常` +
             (result.disabled.length ? `，停用失效源 ${result.disabled.length} 個（${result.disabled.join('、')}）` : '') +
-            (result.added.length ? `，新增可用源 ${result.added.length} 個（${result.added.join('、')}）` : '，無新源可加'));
+            (result.added.length ? `，新增可用源 ${result.added.length} 個（${result.added.join('、')}），目前共 ${result.sources.length} 個源，已直接加入下方清單，不用刷新` : '，無新源可加'));
     };
 
     const filteredSources = sources.filter(source =>
