@@ -1,5 +1,5 @@
 {
- "updatedAt": 1797329194406,
+ "updatedAt": 1797335994548,
  "disabled": [
   {
    "id": "wolong",
@@ -77,5 +77,25 @@
    "baseUrl": "https://xsd.sdzyapi.com/api.php/provide/vod"
   }
  ],
- "added": []
+ "added": [],
+ "premium": {
+  "disabled": [
+   {
+    "id": "baiwan",
+    "name": "百万资源",
+    "baseUrl": "https://api.bwzyz.com/api.php/provide/vod"
+   },
+   {
+    "id": "aosika",
+    "name": "奥斯卡资源",
+    "baseUrl": "https://aosikazy.com/api.php/provide/vod"
+   },
+   {
+    "id": "xibao",
+    "name": "细胞采集",
+    "baseUrl": "https://www.xxibaozyw.com/api.php/provide/vod"
+   }
+  ],
+  "added": []
+ }
 }
