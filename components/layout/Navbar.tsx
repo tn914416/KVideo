@@ -90,8 +90,8 @@ export function Navbar({ onReset, isPremiumMode = false }: NavbarProps) {
                                     <button
                                         onClick={handleLogout}
                                         className="w-8 h-8 sm:w-8 sm:h-8 flex items-center justify-center rounded-[var(--radius-full)] bg-[var(--glass-bg)] border border-[var(--glass-border)] text-[var(--text-color-secondary)] hover:text-red-500 hover:border-red-500/30 transition-all duration-200 cursor-pointer"
-                                        aria-label="退出登录"
-                                        title="退出登录"
+                                        aria-label="登出"
+                                        title="登出"
                                     >
                                         <LogOut size={14} />
                                     </button>
@@ -102,14 +102,14 @@ export function Navbar({ onReset, isPremiumMode = false }: NavbarProps) {
                                 target="_blank"
                                 rel="noopener noreferrer"
                                 className="w-8 h-8 sm:w-10 sm:h-10 flex items-center justify-center rounded-[var(--radius-full)] bg-[var(--glass-bg)] border border-[var(--glass-border)] text-[var(--text-color)] hover:bg-[color-mix(in_srgb,var(--accent-color)_10%,transparent)] transition-all duration-200 cursor-pointer hidden sm:flex"
-                                aria-label="GitHub 仓库"
+                                aria-label="GitHub 倉庫"
                             >
                                 <Icons.Github size={20} />
                             </a>
                             <Link
                                 href={settingsHref}
                                 className="w-8 h-8 sm:w-10 sm:h-10 flex items-center justify-center rounded-[var(--radius-full)] bg-[var(--glass-bg)] border border-[var(--glass-border)] text-[var(--text-color)] hover:bg-[color-mix(in_srgb,var(--accent-color)_10%,transparent)] transition-all duration-200 cursor-pointer"
-                                aria-label="设置"
+                                aria-label="設定"
                                 data-focusable
                             >
                                 <svg className="w-4 h-4 sm:w-5 sm:h-5" viewBox="0 -960 960 960" fill="currentColor">
