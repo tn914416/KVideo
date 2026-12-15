@@ -86,7 +86,7 @@ export function FavoritesSidebar({ isPremium = false }: { isPremium?: boolean })
             <button
                 onClick={() => setIsOpen(true)}
                 className="fixed left-6 top-1/2 -translate-y-1/2 z-40 bg-[var(--glass-bg)] backdrop-blur-[8px] saturate-[120%] border border-[var(--glass-border)] rounded-[var(--radius-2xl)] shadow-[var(--shadow-md)] p-3 hover:scale-105 transition-transform duration-200 cursor-pointer"
-                aria-label="打开收藏夹"
+                aria-label="開啟收藏清單"
             >
                 <Icons.Heart size={24} className="text-[var(--text-color)]" />
             </button>
@@ -131,15 +131,15 @@ export function FavoritesSidebar({ isPremium = false }: { isPremium?: boolean })
             {/* Confirm Dialog */}
             <ConfirmDialog
                 isOpen={deleteConfirm.isOpen}
-                title={deleteConfirm.isClearAll ? '清空收藏夹' : '取消收藏'}
+                title={deleteConfirm.isClearAll ? '清空收藏清單' : '取消收藏'}
                 message={
                     deleteConfirm.isClearAll
-                        ? '确定要清空所有收藏吗？此操作无法撤销。'
-                        : '确定要取消收藏这个视频吗？'
+                        ? '確定要清空所有收藏嗎？此操作無法撤銷。'
+                        : '確定要取消收藏這個影片嗎？'
                 }
                 onConfirm={confirmDelete}
                 onCancel={cancelDelete}
-                confirmText="确定"
+                confirmText="確定"
                 cancelText="取消"
                 variant="danger"
             />
