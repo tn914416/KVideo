@@ -92,7 +92,7 @@ export function TypeBadgeList({ badges, selectedTypes, onToggleType }: TypeBadge
         ref={containerRef}
         className="hidden md:flex md:flex-col md:flex-1 -mx-1 px-1"
         role="group"
-        aria-label="类型筛选"
+        aria-label="類型篩選"
       >
         <div className={`relative transition-[max-height] duration-300 z-10 ${!isExpanded ? 'max-h-[50px] overflow-hidden' : 'overflow-visible'
           }`}>
@@ -120,7 +120,7 @@ export function TypeBadgeList({ badges, selectedTypes, onToggleType }: TypeBadge
             className="mt-2 text-xs text-[var(--text-color-secondary)] hover:text-[var(--accent-color)]
                      flex items-center gap-1 transition-colors self-start cursor-pointer"
           >
-            <span>{isExpanded ? '收起' : '展开更多'}</span>
+            <span>{isExpanded ? '收起' : '展開更多'}</span>
             <Icons.ChevronDown
               size={14}
               className={`transition-transform duration-300 ${isExpanded ? 'rotate-180' : ''}`}
@@ -133,7 +133,7 @@ export function TypeBadgeList({ badges, selectedTypes, onToggleType }: TypeBadge
       <div
         className="flex md:hidden flex-1 min-w-0 -mx-1 px-1 overflow-hidden"
         role="group"
-        aria-label="类型筛选"
+        aria-label="類型篩選"
       >
         <div
           ref={containerRef}
