@@ -232,8 +232,6 @@ export function DesktopVideoPlayer({
             />
           )}
 
-          <SubtitleOverlay videoTitle={videoTitle} currentTime={currentTime} />
-
           <DesktopOverlayWrapper
             data={data}
             actions={actions}
@@ -284,6 +282,9 @@ export function DesktopVideoPlayer({
           />
         </div>
       </div>
+      {/* Outside the overflow-hidden clip: the subtitle panel is taller
+          than the mobile player and was clipped/frozen inside it. */}
+      <SubtitleOverlay videoTitle={videoTitle} currentTime={currentTime} />
     </div>
   );
 }
