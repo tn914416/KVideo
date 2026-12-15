@@ -34,7 +34,17 @@ async function searchOne(query: string, lang: string): Promise<any[]> {
 // original titles best. Resolve zh title -> English original via Douban
 // subject_suggest (sub_title field), trying Simplified + mainland-title
 // expansions (全面啟動 -> 盗梦空间 -> Inception).
+const ENGLISH_ALIASES: Record<string,string> = {
+  '屍速列車':'Train to Busan','釜山行':'Train to Busan','尸速列车':'Train to Busan',
+  '屍速列車：感染半島':'Peninsula','釜山行2：半岛':'Peninsula',
+  '寄生上流':'Parasite','寄生虫':'Parasite','原罪犯':'Oldboy','老男孩':'Oldboy',
+  '雞不可失':'Extreme Job','极限职业':'Extreme Job','神隱少女':'Spirited Away','千与千寻':'Spirited Away',
+  '你的名字':'Your Name','模犯生':'Bad Genius','天才枪手':'Bad Genius','淒厲人妻':'Pee Mak','鬼夫':'Pee Mak',
+  '全面啟動':'Inception','盗梦空间':'Inception',
+};
 async function resolveEnglishTitles(clean: string): Promise<string[]> {
+  const alias = ENGLISH_ALIASES[clean] || titleQueryExpansions(clean).map(q=>ENGLISH_ALIASES[q]).find(Boolean);
+  if (alias) return [alias];
   const zhQueries = [...new Set([
     clean, ...queryVariants(clean), ...titleQueryExpansions(clean),
   ])].filter(q => /[\u4e00-\u9fff]/.test(q)).slice(0, 3);
@@ -77,7 +87,11 @@ async function handleSearch(title: string) {
     const year = String(item.MovieYear || '');
     let score = Math.min(20, Math.log10(1 + (+item.SubDownloadsCnt || 0)) * 5);
     if (item.SubLanguageID === 'zht') score += 15;
-    if (english.some(e => movie.toLowerCase().includes(e.toLowerCase()))) score += 20;
+    const norm=(x:string)=>x.toLowerCase().replace(/[^a-z0-9\u4e00-\u9fff]/g,'');
+    const movieMatch = english.some(e => norm(movie)===norm(e) || norm(movie).includes(norm(e)));
+    const zhMatch = queries.some(q=>/[\u4e00-\u9fff]/.test(q) && (movie.includes(q)||fileName.includes(q)));
+    if (english.length ? !movieMatch : !zhMatch) continue;
+    if (movieMatch) score += 50;
     if (/\.(srt|vtt|ass)$/i.test(fileName)) score += 5;
     if (/chs|cht|chi|zht|中文|繁|简/i.test(fileName)) score += 5;
     byId.set(id, {
