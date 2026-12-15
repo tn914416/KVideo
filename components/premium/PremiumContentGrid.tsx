@@ -3,10 +3,11 @@
 import Link from 'next/link';
 import { Video } from '@/lib/types';
 import Image from 'next/image';
-import React from 'react';
+import React, { useMemo } from 'react';
 import { Card } from '@/components/ui/Card';
 import { Icons } from '@/components/ui/Icon';
 import { toTaiwanTitle } from '@/lib/utils/tw-title';
+import { groupVideos } from '@/lib/utils/group-videos';
 
 interface PremiumContentGridProps {
     videos: Video[];
@@ -25,6 +26,10 @@ export function PremiumContentGrid({
     prefetchRef,
     loadMoreRef,
 }: PremiumContentGridProps) {
+    // Same-title multi-source grouping as the main site: one card per
+    // title+year with an "N 源" badge instead of near-identical duplicates.
+    const groups = useMemo(() => groupVideos(videos), [videos]);
+
     if (videos.length === 0 && !loading) {
         return <PremiumGridEmpty />;
     }
@@ -32,9 +37,12 @@ export function PremiumContentGrid({
     return (
         <>
             <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 md:gap-6">
-                {videos.map((video) => (
+                {groups.map((group) => {
+                    const video = group.representative;
+                    const poster = video.vod_pic || group.poster;
+                    return (
                     <Link
-                        key={`${video.source}-${video.vod_id}`}
+                        key={`group-${group.name}-${video.vod_year || ''}`}
                         href={`/premium?q=${encodeURIComponent(video.vod_name)}`}
                         onClick={(e: React.MouseEvent<HTMLAnchorElement>) => {
                             // Allow default behavior for modifier keys (new tab, etc.)
@@ -54,9 +62,9 @@ export function PremiumContentGrid({
                     >
                         <Card hover={false} className="p-0 h-full shadow-[0_2px_8px_var(--shadow-color)] hover:shadow-[0_8px_24px_var(--shadow-color)] transition-shadow duration-200 ease-out" blur={false}>
                             <div className="relative aspect-[2/3] bg-[var(--glass-bg)] rounded-[var(--radius-2xl)]">
-                                {video.vod_pic ? (
+                                {poster ? (
                                     <Image
-                                        src={video.vod_pic}
+                                        src={poster}
                                         alt={video.vod_name}
                                         fill
                                         sizes="(max-width: 640px) 50vw, (max-width: 768px) 33vw, (max-width: 1024px) 25vw, 20vw"
@@ -67,6 +75,13 @@ export function PremiumContentGrid({
                                 ) : (
                                     <div className="w-full h-full flex items-center justify-center text-[var(--text-color-secondary)]">
                                         無封面
+                                    </div>
+                                )}
+                                {group.videos.length > 1 && (
+                                    <div className="absolute top-2 left-2 bg-black/80 px-2.5 py-1.5 flex items-center gap-1.5 rounded-[var(--radius-full)]">
+                                        <span className="text-xs font-bold text-white">
+                                            {group.videos.length} 源
+                                        </span>
                                     </div>
                                 )}
                                 {video.vod_remarks && (
@@ -89,7 +104,8 @@ export function PremiumContentGrid({
                             </div>
                         </Card>
                     </Link>
-                ))}
+                    );
+                })}
             </div>
 
             {/* Prefetch Trigger - Earlier */}
