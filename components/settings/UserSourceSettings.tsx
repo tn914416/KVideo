@@ -23,13 +23,13 @@ export function UserSourceSettings() {
   const handleAdd = (e: React.FormEvent) => {
     e.preventDefault();
     if (!name.trim() || !baseUrl.trim()) {
-      setError('名称和接口地址不能为空');
+      setError('名稱和介面地址不能爲空');
       return;
     }
     try {
       new URL(baseUrl);
     } catch {
-      setError('请输入有效的 URL');
+      setError('請輸入有效的 URL');
       return;
     }
 
@@ -49,21 +49,21 @@ export function UserSourceSettings() {
   };
 
   return (
-    <SettingsSection title="个人视频源" description="添加你自己的视频源，不影响其他用户。">
+    <SettingsSection title="個人影片源" description="新增你自己的影片源，不影響其他使用者。">
       <div className="space-y-4">
         {/* Add form */}
         <form onSubmit={handleAdd} className="space-y-3">
           <div className="flex gap-2 flex-wrap">
             <input
               type="text"
-              placeholder="源名称"
+              placeholder="來源名稱"
               value={name}
               onChange={(e) => { setName(e.target.value); setError(''); }}
               className="flex-1 px-3 py-2 bg-[var(--glass-bg)] border border-[var(--glass-border)] rounded-[var(--radius-2xl)] text-sm text-[var(--text-color)] placeholder:text-[var(--text-color-secondary)]/50 focus:outline-none focus:border-[var(--accent-color)]"
             />
             <input
               type="text"
-              placeholder="接口地址 (https://...)"
+              placeholder="介面地址 (https://...)"
               value={baseUrl}
               onChange={(e) => { setBaseUrl(e.target.value); setError(''); }}
               className="flex-[2] px-3 py-2 bg-[var(--glass-bg)] border border-[var(--glass-border)] rounded-[var(--radius-2xl)] text-sm text-[var(--text-color)] placeholder:text-[var(--text-color-secondary)]/50 focus:outline-none focus:border-[var(--accent-color)]"
@@ -73,7 +73,7 @@ export function UserSourceSettings() {
               className="px-4 py-2 bg-[var(--accent-color)] text-white rounded-[var(--radius-2xl)] text-sm font-medium hover:brightness-110 transition-all cursor-pointer flex items-center gap-1"
             >
               <Icons.Plus size={14} />
-              添加
+              新增
             </button>
           </div>
           {error && (
@@ -116,7 +116,7 @@ export function UserSourceSettings() {
 
         {sources.length === 0 && (
           <p className="text-xs text-[var(--text-color-secondary)] text-center py-4">
-            还没有个人视频源，添加一个试试吧。
+            還沒有個人影片源，新增一個試試吧。
           </p>
         )}
       </div>
