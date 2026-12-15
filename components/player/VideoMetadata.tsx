@@ -5,6 +5,7 @@ import { Badge } from '@/components/ui/Badge';
 import { Icons } from '@/components/ui/Icon';
 import { getSourceName } from '@/lib/utils/source-names';
 import { toTaiwanTitle } from '@/lib/utils/tw-title';
+import { toTraditional } from '@/lib/utils/zh-convert';
 
 /**
  * Split person names by common delimiters (comma, Chinese comma, slash).
@@ -44,7 +45,7 @@ export function VideoMetadata({ videoData, source, title }: VideoMetadataProps) 
               </Badge>
             )}
             {videoData?.type_name && (
-              <Badge variant="secondary">{videoData.type_name}</Badge>
+              <Badge variant="secondary">{toTraditional(videoData.type_name)}</Badge>
             )}
             {videoData?.vod_year && (
               <Badge variant="secondary">
@@ -55,19 +56,19 @@ export function VideoMetadata({ videoData, source, title }: VideoMetadataProps) 
             {videoData?.vod_area && (
               <Badge variant="secondary">
                 <Icons.Globe size={14} className="mr-1" />
-                {videoData.vod_area}
+                {toTraditional(videoData.vod_area)}
               </Badge>
             )}
             {videoData?.vod_lang && (
               <Badge variant="secondary">
                 <Icons.Languages size={14} className="mr-1" />
-                {videoData.vod_lang}
+                {toTraditional(videoData.vod_lang)}
               </Badge>
             )}
           </div>
           {videoData?.vod_content && (
             <p className="text-sm sm:text-base text-[var(--text-secondary)]">
-              {videoData.vod_content.replace(/<[^>]*>/g, '')}
+              {toTraditional(videoData.vod_content.replace(/<[^>]*>/g, ''))}
             </p>
           )}
           {videoData?.vod_actor && (
@@ -91,7 +92,7 @@ export function VideoMetadata({ videoData, source, title }: VideoMetadataProps) 
           )}
           {videoData?.vod_director && (
             <div className="text-xs sm:text-sm text-[var(--text-tertiary)] mt-1">
-              <span className="font-semibold">导演：</span>
+              <span className="font-semibold">導演：</span>
               <span className="inline-flex flex-wrap gap-1">
                 {splitPersonNames(videoData.vod_director).map((name) => (
                   <a
