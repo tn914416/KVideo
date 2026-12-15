@@ -68,7 +68,7 @@ export function IPTVSourceManager() {
     <div className="space-y-3">
       <div className="flex items-center justify-between">
         <h3 className="text-sm font-medium text-[var(--text-color)]">
-          直播源管理
+          直播來源管理
         </h3>
         <div className="flex gap-2 flex-wrap">
           <button
@@ -77,14 +77,14 @@ export function IPTVSourceManager() {
             className="flex items-center gap-1.5 px-3 py-1.5 text-xs bg-[var(--glass-bg)] border border-[var(--glass-border)] rounded-[var(--radius-2xl)] text-[var(--text-color-secondary)] hover:text-[var(--accent-color)] hover:border-[var(--accent-color)]/30 transition-all cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
           >
             <Icons.RefreshCw size={12} className={isLoading ? 'animate-spin' : ''} />
-            刷新
+            重新整理
           </button>
           <button
             onClick={() => setShowAdd(!showAdd)}
             className="flex items-center gap-1.5 px-3 py-1.5 text-xs bg-[var(--accent-color)] text-white rounded-[var(--radius-2xl)] hover:opacity-90 transition-all cursor-pointer"
           >
             <Icons.Plus size={12} />
-            添加源
+            新增來源
           </button>
         </div>
       </div>
@@ -94,7 +94,7 @@ export function IPTVSourceManager() {
         <div className="p-4 bg-[var(--glass-bg)] border border-[var(--glass-border)] rounded-[var(--radius-2xl)] space-y-3">
           <input
             type="text"
-            placeholder="源名称（如：我的IPTV）"
+            placeholder="來源名稱（如：我的IPTV）"
             value={name}
             onChange={(e) => setName(e.target.value)}
             {...inputProps}
@@ -102,7 +102,7 @@ export function IPTVSourceManager() {
           />
           <input
             type="text"
-            placeholder="M3U / JSON 链接地址"
+            placeholder="M3U / JSON 連結地址"
             value={url}
             onChange={(e) => setUrl(e.target.value)}
             {...inputProps}
@@ -120,7 +120,7 @@ export function IPTVSourceManager() {
               disabled={!name.trim() || !url.trim()}
               className="px-3 py-1.5 text-xs bg-[var(--accent-color)] text-white rounded-[var(--radius-2xl)] hover:opacity-90 transition-all cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
             >
-              添加
+              新增
             </button>
           </div>
         </div>
@@ -129,7 +129,7 @@ export function IPTVSourceManager() {
       {/* Source List */}
       {sources.length === 0 ? (
         <div className="text-center py-8 text-sm text-[var(--text-color-secondary)]">
-          暂无直播源，请添加 M3U 或 JSON 播放列表链接
+          尚無直播來源，請新增 M3U 或 JSON 播放列表連結
         </div>
       ) : (
         <div className="space-y-2">
@@ -167,7 +167,7 @@ export function IPTVSourceManager() {
                       disabled={!editName.trim() || !editUrl.trim()}
                       className="px-3 py-1 text-xs bg-[var(--accent-color)] text-white rounded-[var(--radius-2xl)] hover:opacity-90 transition-all cursor-pointer disabled:opacity-40"
                     >
-                      保存
+                      儲存
                     </button>
                   </div>
                 </div>
@@ -182,14 +182,14 @@ export function IPTVSourceManager() {
                     <button
                       onClick={() => startEdit(source)}
                       className="p-1.5 text-[var(--text-color-secondary)] hover:text-[var(--accent-color)] transition-colors cursor-pointer"
-                      title="编辑"
+                      title="編輯"
                     >
                       <Icons.Edit size={14} />
                     </button>
                     <button
                       onClick={() => removeSource(source.id)}
                       className="p-1.5 text-[var(--text-color-secondary)] hover:text-red-500 transition-colors cursor-pointer"
-                      title="删除"
+                      title="刪除"
                     >
                       <Icons.Trash size={14} />
                     </button>
