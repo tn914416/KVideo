@@ -62,7 +62,7 @@ export function TagManager({
             className="text-sm text-[var(--text-color-secondary)] hover:text-[var(--accent-color)] transition-colors flex items-center gap-2 cursor-pointer"
           >
             <Icons.RefreshCw size={16} />
-            恢復預設
+            還原預設
           </button>
         )}
       </div>
