@@ -28,11 +28,14 @@ export function SubtitleOverlay({ videoTitle, currentTime }: {
     [cues, currentTime, offset]
   );
 
-  async function search() {
-    if (!videoTitle) { setMsg('沒有片名可搜尋'); return; }
+  const [query, setQuery] = useState('');
+  useEffect(() => { setQuery(videoTitle); }, [videoTitle]);
+
+  async function search(q = query || videoTitle) {
+    if (!q) { setMsg('沒有片名可搜尋'); return; }
     setLoading(true); setMsg('');
     try {
-      const res = await fetch(`/api/subtitle?action=search&title=${encodeURIComponent(videoTitle)}`);
+      const res = await fetch(`/api/subtitle?action=search&title=${encodeURIComponent(q)}`);
       const data = await res.json();
       setResults(data.results || []);
       if (!data.results?.length) setMsg('找不到外掛字幕，可上傳字幕檔');
@@ -43,8 +46,19 @@ export function SubtitleOverlay({ videoTitle, currentTime }: {
   async function load(r: SubResult) {
     setLoading(true); setMsg('');
     try {
-      const res = await fetch(`/api/subtitle?action=download&url=${encodeURIComponent(r.download)}`);
-      const parsed = parseSubtitles(await res.text());
+      // Direct browser download (CORS-open); edge egress is blocked by source
+      const res = await fetch(r.download);
+      let buf = new Uint8Array(await res.arrayBuffer());
+      if (buf[0] === 0x1f && buf[1] === 0x8b) {
+        const stream = new Blob([buf as BlobPart]).stream()
+          .pipeThrough(new DecompressionStream('gzip'));
+        buf = new Uint8Array(await new Response(stream).arrayBuffer());
+      }
+      let raw = new TextDecoder('utf-8').decode(buf);
+      if ((raw.match(/\uFFFD/g) || []).length > 20) {
+        try { raw = new TextDecoder('gbk').decode(buf); } catch { /* keep */ }
+      }
+      const parsed = parseSubtitles(raw);
       if (!parsed.length) { setMsg('這個字幕檔解析不到內容，換一個試試'); }
       else { setCues(parsed); setActiveName(r.fileName); setOpen(false); }
     } catch { setMsg('字幕下載失敗，換一個試試'); }
@@ -85,6 +99,12 @@ export function SubtitleOverlay({ videoTitle, currentTime }: {
             </div>
             {activeName && <div className="text-xs text-green-300 mb-2 break-all">使用中：{activeName}
               <button className={`${btn} ml-2`} onClick={() => { setCues([]); setActiveName(''); }}>關閉</button></div>}
+            <div className="flex gap-2 mb-2">
+              <input value={query} onChange={e => setQuery(e.target.value)}
+                placeholder="片名（英文原名更準）"
+                className="flex-1 min-w-0 rounded bg-white/10 px-2 py-1.5 text-sm outline-none" />
+              <button className={btn} onClick={() => search()}>搜尋</button>
+            </div>
             {loading && <div className="text-sm py-2">搜尋中…</div>}
             {msg && <div className="text-sm text-amber-300 py-1">{msg}</div>}
             {results?.map(r => (
