@@ -125,12 +125,17 @@ export function SubtitleOverlay({ videoTitle, currentTime }: {
 
   return (
     <>
-      {text && (
-        <div className="absolute left-0 right-0 bottom-[5%] z-20 flex justify-center pointer-events-none px-4">
+      {cues.length > 0 && (
+        <div className="absolute left-0 right-0 bottom-0 z-20 pointer-events-none" style={{ height: '18%', minHeight: '3.4em', fontSize }}>
           <div
-            className="w-[min(96%,900px)] min-h-[1.6em] flex items-center justify-center text-center font-semibold text-white whitespace-pre-line rounded px-4 py-2"
-            style={{ fontSize, lineHeight: 1.35, background: 'rgba(0,0,0,0.88)', textShadow: '0 1px 2px #000' }}
-          >{text}</div>
+            className="w-full h-full flex items-center justify-center text-center font-semibold text-white whitespace-pre-line px-4 py-2"
+            style={{
+              fontSize, lineHeight: 1.35,
+              background: 'rgba(0,0,0,0.97)',
+              backdropFilter: 'blur(8px)', WebkitBackdropFilter: 'blur(8px)',
+              textShadow: '0 1px 2px #000',
+            }}
+          >{text || '\u00a0'}</div>
         </div>
       )}
       <div className="absolute top-3 left-3 z-40">
