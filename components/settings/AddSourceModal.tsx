@@ -36,19 +36,19 @@ export function AddSourceModal({ isOpen, onClose, onAdd, existingIds, initialVal
           }`}
       >
         <div className="bg-[var(--glass-bg)] backdrop-blur-xl border border-[var(--glass-border)] rounded-[var(--radius-2xl)] shadow-[var(--shadow-md)] p-6">
-          <ModalHeader title={initialValues ? "编辑视频源" : "添加自定义源"} onClose={onClose} />
+          <ModalHeader title={initialValues ? "編輯影片源" : "新增自訂源"} onClose={onClose} />
 
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
               <label htmlFor="source-name" className="block mb-2 font-medium text-[var(--text-color)]">
-                源名称
+                來源名稱
               </label>
               <input
                 id="source-name"
                 type="text"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                placeholder="例如：新视频源"
+                placeholder="例如：新影片源"
                 className="w-full bg-[var(--glass-bg)] backdrop-blur-md border border-[var(--glass-border)] rounded-[var(--radius-2xl)] px-4 py-3 text-[var(--text-color)] placeholder:text-[var(--text-color-secondary)] focus:outline-none focus:border-[var(--accent-color)] focus:ring-4 focus:ring-[color-mix(in_srgb,var(--accent-color)_30%,transparent)] transition-all duration-[0.4s]"
               />
             </div>
@@ -62,18 +62,18 @@ export function AddSourceModal({ isOpen, onClose, onAdd, existingIds, initialVal
                 type="text"
                 value={customId}
                 onChange={(e) => setCustomId(e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, ''))}
-                placeholder="自动生成，可手动修改"
+                placeholder="自動產生，可手動修改"
                 disabled={isEditing}
                 className="w-full bg-[var(--glass-bg)] backdrop-blur-md border border-[var(--glass-border)] rounded-[var(--radius-2xl)] px-4 py-3 text-[var(--text-color)] placeholder:text-[var(--text-color-secondary)] focus:outline-none focus:border-[var(--accent-color)] focus:ring-4 focus:ring-[color-mix(in_srgb,var(--accent-color)_30%,transparent)] transition-all duration-[0.4s] disabled:opacity-50"
               />
               <p className="mt-1 text-xs text-[var(--text-color-secondary)]">
-                用于唯一标识此源，仅支持小写字母、数字和连字符
+                用於唯一標識此源，僅支持小寫字母、數字和連字符
               </p>
             </div>
 
             <div>
               <label htmlFor="source-url" className="block mb-2 font-medium text-[var(--text-color)]">
-                接口地址
+                介面地址
               </label>
               <input
                 id="source-url"
@@ -103,7 +103,7 @@ export function AddSourceModal({ isOpen, onClose, onAdd, existingIds, initialVal
                 type="submit"
                 className="flex-1 px-6 py-3 rounded-[var(--radius-2xl)] bg-[var(--accent-color)] text-white font-semibold hover:brightness-110 hover:-translate-y-0.5 shadow-[var(--shadow-sm)] transition-all duration-200"
               >
-                {initialValues ? "保存" : "添加"}
+                {initialValues ? "儲存" : "新增"}
               </button>
             </div>
           </form>
