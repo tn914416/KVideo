@@ -9,6 +9,7 @@ import { useStallDetection } from './hooks/useStallDetection';
 import { DesktopControlsWrapper } from './desktop/DesktopControlsWrapper';
 import { DesktopOverlayWrapper } from './desktop/DesktopOverlayWrapper';
 import { DanmakuCanvas } from './DanmakuCanvas';
+import { SubtitleOverlay } from './SubtitleOverlay';
 import { usePlayerSettings } from './hooks/usePlayerSettings';
 import { useDanmaku } from './hooks/useDanmaku';
 import { useIsIOS, useIsMobile } from '@/lib/hooks/mobile/useDeviceDetection';
@@ -230,6 +231,8 @@ export function DesktopVideoPlayer({
               duration={duration}
             />
           )}
+
+          <SubtitleOverlay videoTitle={videoTitle} currentTime={currentTime} />
 
           <DesktopOverlayWrapper
             data={data}
