@@ -77,8 +77,8 @@ export function IPTVChannelGrid({ channels, groups, onSelect, activeChannel, cha
     return (
       <div className="text-center py-16 text-[var(--text-color-secondary)]">
         <Icons.TV size={48} className="mx-auto mb-4 opacity-30" />
-        <p className="text-sm">暂无频道</p>
-        <p className="text-xs mt-1">请先添加 M3U 直播源</p>
+        <p className="text-sm">尚無頻道</p>
+        <p className="text-xs mt-1">請先新增 M3U 直播來源</p>
       </div>
     );
   }
@@ -91,7 +91,7 @@ export function IPTVChannelGrid({ channels, groups, onSelect, activeChannel, cha
           <Icons.Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--text-color-secondary)]" />
           <input
             type="text"
-            placeholder="搜索频道..."
+            placeholder="搜尋頻道..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             className="w-full pl-9 pr-3 py-2 bg-[var(--glass-bg)] border border-[var(--glass-border)] rounded-[var(--radius-2xl)] text-sm text-[var(--text-color)] placeholder:text-[var(--text-color-secondary)]/50 focus:outline-none focus:border-[var(--accent-color)]"
@@ -102,8 +102,8 @@ export function IPTVChannelGrid({ channels, groups, onSelect, activeChannel, cha
       {/* Channel count */}
       <div className="text-xs text-[var(--text-color-secondary)]">
         {filteredChannels.length === effectiveChannels.length
-          ? `共 ${effectiveChannels.length} 个频道`
-          : `${filteredChannels.length} / ${effectiveChannels.length} 个频道`}
+          ? `共 ${effectiveChannels.length} 個頻道`
+          : `${filteredChannels.length} / ${effectiveChannels.length} 個頻道`}
       </div>
 
       {/* Source Tabs (only when multiple sources) */}
@@ -218,7 +218,7 @@ export function IPTVChannelGrid({ channels, groups, onSelect, activeChannel, cha
                     <span className={`text-[9px] px-1 rounded flex-shrink-0 ${
                       activeChannel?.url === channel.url ? 'bg-white/20 text-white/80' : 'bg-[var(--accent-color)]/10 text-[var(--accent-color)]'
                     }`}>
-                      {channel.routes.length}线路
+                      {channel.routes.length}線路
                     </span>
                   )}
                 </div>
@@ -235,14 +235,14 @@ export function IPTVChannelGrid({ channels, groups, onSelect, activeChannel, cha
             onClick={() => setVisibleCount(prev => prev + PAGE_SIZE)}
             className="px-6 py-2 text-xs bg-[var(--glass-bg)] border border-[var(--glass-border)] rounded-[var(--radius-2xl)] text-[var(--text-color-secondary)] hover:text-[var(--accent-color)] hover:border-[var(--accent-color)]/30 transition-all cursor-pointer"
           >
-            加载更多 ({filteredChannels.length - visibleCount} 个剩余)
+            載入更多 ({filteredChannels.length - visibleCount} 個剩餘)
           </button>
         </div>
       )}
 
       {filteredChannels.length === 0 && (
         <div className="text-center py-8 text-sm text-[var(--text-color-secondary)]">
-          未找到匹配的频道
+          未找到匹配的頻道
         </div>
       )}
     </div>
