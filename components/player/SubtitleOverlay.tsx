@@ -145,7 +145,7 @@ export function SubtitleOverlay({ videoTitle, currentTime }: {
   return (
     <>
       {cues.length > 0 && (
-        <div ref={overlayRef} className="absolute left-0 right-0 bottom-0 z-20 pointer-events-none" style={{ height: '18%', minHeight: '3.4em', fontSize: effFontSize }}>
+        <div ref={overlayRef} className="absolute left-0 right-0 bottom-0 z-20 pointer-events-none" style={{ height: Math.round(effFontSize * ((text ? Math.min(3, text.split('\n').length) : 1) * 1.35 + 0.7)), maxHeight: '22%', fontSize: effFontSize }}>
           <div
             className="w-full h-full flex items-center justify-center text-center font-semibold text-white whitespace-pre-line px-4 py-2"
             style={{
