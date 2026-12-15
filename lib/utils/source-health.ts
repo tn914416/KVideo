@@ -97,3 +97,45 @@ export async function runSourceHealthCheck(
   saveState(state);
   return { sources: updated, report, disabled, added };
 }
+
+const MANUAL_KEY = 'kvideo-source-manual-overrides';
+export function markManualOverride(baseUrl: string) {
+  try {
+    const list: string[] = JSON.parse(localStorage.getItem(MANUAL_KEY) || '[]');
+    const key = baseUrl.replace(/\/+$/, '').toLowerCase();
+    if (!list.includes(key)) { list.push(key); localStorage.setItem(MANUAL_KEY, JSON.stringify(list)); }
+  } catch { /* ignore */ }
+}
+
+/** Site-wide shared health status (public/source-health-shared.json, updated
+ *  weekly by the maintainer): on open, disable shared-dead sources and add
+ *  shared verified new ones on every device/account. Sources the user
+ *  toggled manually are never overridden. */
+export async function applySharedHealthStatus(sources: VideoSource[]): Promise<{ sources: VideoSource[]; disabled: string[]; added: string[] } | null> {
+  let shared: { disabled?: { name: string; baseUrl: string }[]; added?: { id: string; name: string; baseUrl: string }[] };
+  try {
+    const res = await fetch('/source-health-shared.json', { cache: 'no-cache' });
+    if (!res.ok) return null;
+    shared = await res.json();
+  } catch { return null; }
+  let manual: string[] = [];
+  try { manual = JSON.parse(localStorage.getItem(MANUAL_KEY) || '[]'); } catch { /* ignore */ }
+  const dead = new Set((shared.disabled || []).map(d => d.baseUrl.replace(/\/+$/, '').toLowerCase()));
+  const disabled: string[] = [];
+  const updated = sources.map(s => {
+    const key = s.baseUrl.replace(/\/+$/, '').toLowerCase();
+    if (dead.has(key) && s.enabled !== false && !manual.includes(key)) {
+      disabled.push(s.name);
+      return { ...s, enabled: false };
+    }
+    return s;
+  });
+  const known = new Set(updated.map(s => s.baseUrl.replace(/\/+$/, '').toLowerCase()));
+  const added: string[] = [];
+  for (const c of shared.added || []) {
+    if (known.has(c.baseUrl.replace(/\/+$/, '').toLowerCase())) continue;
+    updated.push({ id: c.id, name: c.name, baseUrl: c.baseUrl, searchPath: '', detailPath: '', enabled: true, priority: updated.length + 1, group: 'normal' });
+    added.push(c.name);
+  }
+  return { sources: updated, disabled, added };
+}
