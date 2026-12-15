@@ -275,7 +275,7 @@ export function SubtitleOverlay({ videoTitle, currentTime }: {
             WebkitOverflowScrolling: 'touch',
           }}
         >
-          <div className="text-green-300 mb-1 leading-snug" style={{ fontSize: tinySync ? 11 : 12 }}>🎯 對嘴校正：聽到這句台詞開始、或內嵌字幕出現這句時，立刻按按鈕（或 Enter）</div>
+          <div className="text-green-300 mb-1 leading-snug" style={{ fontSize: tinySync ? 11 : 12 }}>🎯 對嘴校正：聽到這句臺詞開始、或內嵌字幕出現這句時，立刻按按鈕（或 Enter）</div>
           <div className="font-bold whitespace-pre-line" style={{ fontSize: tinySync ? 15 : compactSync ? 17 : 20, margin: compactSync ? '6px 0' : '8px 0' }}>{cues[syncIdx].text}</div>
           <button
             className="w-full rounded-xl bg-green-600 hover:bg-green-500 font-bold"
@@ -338,7 +338,7 @@ export function SubtitleOverlay({ videoTitle, currentTime }: {
                 className="mt-2 w-full px-3 py-2 rounded-lg bg-green-600 hover:bg-green-500 text-sm font-semibold disabled:opacity-40"
                 onClick={startSync} disabled={!cues.length}
               >🎯 對嘴校正（一按對齊）</button>
-              <div className="text-xs text-white/50 mt-1.5">差很多先用「對嘴校正」一按對齊；字幕比台詞早出現按「延後」，晚出現按「提前」微調。偏移量依片名記住，同片名換來源或字幕檔都共用，下次打開自動套用。</div>
+              <div className="text-xs text-white/50 mt-1.5">差很多先用「對嘴校正」一按對齊；字幕比臺詞早出現按「延後」，晚出現按「提前」微調。偏移量依片名記住，同片名換來源或字幕檔都共用，下次開啟自動套用。</div>
             </div>
             {activeName && <div className="text-xs text-green-300 mb-2 break-all">使用中：{activeName}
               <button className={`${btn} ml-2`} onClick={() => { setCues([]); setActiveName(''); saveSaved(videoTitle, null); }}>關閉</button></div>}
