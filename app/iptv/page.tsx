@@ -28,9 +28,9 @@ export default function IPTVPage() {
       <div className="min-h-screen flex items-center justify-center bg-[var(--bg-color)] bg-[image:var(--bg-image)]">
         <div className="text-center p-8">
           <Icons.TV size={48} className="mx-auto mb-4 text-[var(--text-color-secondary)] opacity-40" />
-          <p className="text-[var(--text-color)] font-medium mb-2">无权访问 IPTV</p>
-          <p className="text-sm text-[var(--text-color-secondary)] mb-4">请联系管理员开通权限</p>
-          <Link href="/" className="text-sm text-[var(--accent-color)] hover:underline">返回首页</Link>
+          <p className="text-[var(--text-color)] font-medium mb-2">無權訪問 IPTV</p>
+          <p className="text-sm text-[var(--text-color-secondary)] mb-4">請聯系管理員開通權限</p>
+          <Link href="/" className="text-sm text-[var(--accent-color)] hover:underline">返回首頁</Link>
         </div>
       </div>
     );
@@ -53,7 +53,7 @@ export default function IPTVPage() {
                 <Link
                   href="/"
                   className="w-10 h-10 flex items-center justify-center rounded-[var(--radius-full)] bg-[var(--glass-bg)] border border-[var(--glass-border)] text-[var(--text-color)] hover:bg-[color-mix(in_srgb,var(--accent-color)_10%,transparent)] transition-all duration-200 cursor-pointer"
-                  aria-label="返回首页"
+                  aria-label="返回首頁"
                 >
                   <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
                     <path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" />
@@ -65,7 +65,7 @@ export default function IPTVPage() {
                     直播
                   </h1>
                   <p className="text-sm text-[var(--text-color-secondary)]">
-                    {cachedChannels.length > 0 ? `${cachedChannels.length} 个频道` : 'IPTV 直播频道'}
+                    {cachedChannels.length > 0 ? `${cachedChannels.length} 個頻道` : 'IPTV 直播頻道'}
                   </p>
                 </div>
               </div>
@@ -93,7 +93,7 @@ export default function IPTVPage() {
           {isLoading && (
             <div className="text-center py-16">
               <div className="w-10 h-10 border-2 border-[var(--accent-color)]/30 border-t-[var(--accent-color)] rounded-full animate-spin mx-auto mb-4" />
-              <p className="text-sm text-[var(--text-color-secondary)]">正在加载频道列表...</p>
+              <p className="text-sm text-[var(--text-color-secondary)]">正在載入頻道列表...</p>
             </div>
           )}
 
