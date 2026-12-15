@@ -3,6 +3,29 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { parseSubtitles, cueAt, type SubtitleCue } from '@/lib/utils/subtitle';
 
+// The player remounts on source/proxy switch (stall watchdog), which
+// used to wipe the selected subtitle seconds after picking it. Keep the
+// chosen cues in a module cache + sessionStorage so they survive remounts.
+interface SavedSub { cues: SubtitleCue[]; name: string; offset: number; fontSize: number }
+const subCache = new Map<string, SavedSub>();
+function cacheKey(title: string) { return 'kvideo-sub:' + title.replace(/\s+/g, ''); }
+function loadSaved(title: string): SavedSub | null {
+  const k = cacheKey(title);
+  if (subCache.has(k)) return subCache.get(k)!;
+  try {
+    const raw = sessionStorage.getItem(k);
+    if (raw) { const v = JSON.parse(raw) as SavedSub; subCache.set(k, v); return v; }
+  } catch { /* ignore */ }
+  return null;
+}
+function saveSaved(title: string, v: SavedSub | null) {
+  const k = cacheKey(title);
+  try {
+    if (v && v.cues.length) { subCache.set(k, v); sessionStorage.setItem(k, JSON.stringify(v)); }
+    else { subCache.delete(k); sessionStorage.removeItem(k); }
+  } catch { if (v) subCache.set(k, v); }
+}
+
 interface SubResult {
   id: string; fileName: string; lang: string; download: string;
   movie: string; year: string; downloads: number;
@@ -14,14 +37,31 @@ export function SubtitleOverlay({ videoTitle, currentTime }: {
   const [open, setOpen] = useState(false);
   const [loading, setLoading] = useState(false);
   const [results, setResults] = useState<SubResult[] | null>(null);
-  const [cues, setCues] = useState<SubtitleCue[]>([]);
-  const [activeName, setActiveName] = useState('');
-  const [fontSize, setFontSize] = useState(22);
-  const [offset, setOffset] = useState(0);
+  const [cues, setCues] = useState<SubtitleCue[]>(() => loadSaved(videoTitle)?.cues ?? []);
+  const [activeName, setActiveName] = useState(() => loadSaved(videoTitle)?.name ?? '');
+  const [fontSize, setFontSize] = useState(() => loadSaved(videoTitle)?.fontSize ?? 22);
+  const [offset, setOffset] = useState(() => loadSaved(videoTitle)?.offset ?? 0);
   const [msg, setMsg] = useState('');
   const fileRef = useRef<HTMLInputElement>(null);
 
-  useEffect(() => { setCues([]); setResults(null); setActiveName(''); setMsg(''); }, [videoTitle]);
+  // Title can change when switching grouped sources (different naming);
+  // never wipe a user-selected subtitle for that. Restore saved cues for
+  // the new title only when nothing is currently loaded.
+  useEffect(() => {
+    setResults(null); setMsg('');
+    if (!cues.length) {
+      const saved = loadSaved(videoTitle);
+      if (saved?.cues.length) {
+        setCues(saved.cues); setActiveName(saved.name);
+        setOffset(saved.offset); setFontSize(saved.fontSize);
+      }
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [videoTitle]);
+
+  useEffect(() => {
+    if (cues.length) saveSaved(videoTitle, { cues, name: activeName, offset, fontSize });
+  }, [cues, activeName, offset, fontSize, videoTitle]);
 
   const text = useMemo(
     () => (cues.length ? cueAt(cues, currentTime + offset) : ''),
@@ -76,10 +116,10 @@ export function SubtitleOverlay({ videoTitle, currentTime }: {
   return (
     <>
       {text && (
-        <div className="absolute left-0 right-0 bottom-[9%] z-20 flex justify-center pointer-events-none px-4">
+        <div className="absolute left-0 right-0 bottom-[5%] z-20 flex justify-center pointer-events-none px-4">
           <div
-            className="max-w-[92%] text-center font-semibold text-white whitespace-pre-line rounded px-3 py-1"
-            style={{ fontSize, lineHeight: 1.35, background: 'rgba(0,0,0,0.78)', textShadow: '0 1px 2px #000' }}
+            className="w-[min(96%,900px)] min-h-[1.6em] flex items-center justify-center text-center font-semibold text-white whitespace-pre-line rounded px-4 py-2"
+            style={{ fontSize, lineHeight: 1.35, background: 'rgba(0,0,0,0.88)', textShadow: '0 1px 2px #000' }}
           >{text}</div>
         </div>
       )}
@@ -98,7 +138,7 @@ export function SubtitleOverlay({ videoTitle, currentTime }: {
               <button className={btn} onClick={() => setOffset(o => o + 0.5)}>快0.5</button>
             </div>
             {activeName && <div className="text-xs text-green-300 mb-2 break-all">使用中：{activeName}
-              <button className={`${btn} ml-2`} onClick={() => { setCues([]); setActiveName(''); }}>關閉</button></div>}
+              <button className={`${btn} ml-2`} onClick={() => { setCues([]); setActiveName(''); saveSaved(videoTitle, null); }}>關閉</button></div>}
             <div className="flex gap-2 mb-2">
               <input value={query} onChange={e => setQuery(e.target.value)}
                 placeholder="繁體中文片名（自動對照英文原名）"
