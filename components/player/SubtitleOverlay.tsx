@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { parseSubtitles, cueAt, type SubtitleCue } from '@/lib/utils/subtitle';
+import { groupTitleKey } from '@/lib/utils/group-videos';
 
 // The player remounts on source/proxy switch (stall watchdog), which
 // used to wipe the selected subtitle seconds after picking it. Keep the
@@ -26,26 +27,35 @@ function saveSaved(title: string, v: SavedSub | null) {
   } catch { if (v) subCache.set(k, v); }
 }
 
-// Remember the tuned offset per title + subtitle file in localStorage
-// (persistent across sessions, unlike the sessionStorage cue cache), so
-// re-opening the same film and picking the same subtitle file re-applies
-// the alignment automatically instead of re-tuning from zero.
+// Remember the tuned offset per TITLE in localStorage (persistent across
+// sessions, unlike the sessionStorage cue cache). Keyed by the normalized
+// Taiwan title (groupTitleKey: 釜山行/屍速列車 and quality-tag variants
+// fold to one key), so switching source or subtitle file for the same
+// film keeps the alignment instead of re-tuning from zero.
 const OFFSET_KEY = 'kvideo-sub-offsets';
-function offsetKey(title: string, fileName: string) {
-  return title.replace(/\s+/g, '') + '|' + fileName.trim();
-}
-function loadOffset(title: string, fileName: string): number {
+function offsetKey(title: string) { return groupTitleKey(title); }
+function loadOffset(title: string): number {
   try {
     const map = JSON.parse(localStorage.getItem(OFFSET_KEY) || '{}');
-    const v = map[offsetKey(title, fileName)];
-    return typeof v === 'number' && Number.isFinite(v) ? v : 0;
+    const k = offsetKey(title);
+    if (typeof map[k] === 'number' && Number.isFinite(map[k])) return map[k];
+    // Migrate legacy "title|fileName" entries for this film.
+    for (const [key, v] of Object.entries(map)) {
+      if (key.includes('|') && offsetKey(key.split('|')[0]) === k
+        && typeof v === 'number' && Number.isFinite(v)) return v;
+    }
+    return 0;
   } catch { return 0; }
 }
-function saveOffset(title: string, fileName: string, offset: number) {
-  if (!title || !fileName) return;
+function saveOffset(title: string, offset: number) {
+  if (!title) return;
   try {
     const map = JSON.parse(localStorage.getItem(OFFSET_KEY) || '{}');
-    map[offsetKey(title, fileName)] = offset;
+    const k = offsetKey(title);
+    map[k] = offset;
+    for (const key of Object.keys(map)) {
+      if (key.includes('|') && offsetKey(key.split('|')[0]) === k) delete map[key];
+    }
     localStorage.setItem(OFFSET_KEY, JSON.stringify(map));
   } catch { /* ignore */ }
 }
@@ -124,10 +134,11 @@ export function SubtitleOverlay({ videoTitle, currentTime }: {
     if (cues.length) saveSaved(videoTitle, { cues, name: activeName, offset, fontSize });
   }, [cues, activeName, offset, fontSize, videoTitle]);
 
-  // Persist offset for this title + subtitle file (kept even after
-  // closing the subtitle, so next time it is applied automatically).
+  // Persist offset for this title (shared across sources/subtitle files,
+  // kept even after closing the subtitle). Guarded on activeName so the
+  // initial 0 on mount never overwrites a stored alignment.
   useEffect(() => {
-    if (activeName) saveOffset(videoTitle, activeName, offset);
+    if (activeName) saveOffset(videoTitle, offset);
   }, [videoTitle, activeName, offset]);
 
   useEffect(() => {
@@ -168,7 +179,7 @@ export function SubtitleOverlay({ videoTitle, currentTime }: {
       }
       const parsed = parseSubtitles(raw);
       if (!parsed.length) { setMsg('這個字幕檔解析不到內容，換一個試試'); }
-      else { setCues(parsed); setSyncIdx(null); setActiveName(r.fileName); setOffset(loadOffset(videoTitle, r.fileName)); setOpen(false); }
+      else { setCues(parsed); setSyncIdx(null); setActiveName(r.fileName); setOffset(loadOffset(videoTitle)); setOpen(false); }
     } catch { setMsg('字幕下載失敗，換一個試試'); }
     setLoading(false);
   }
@@ -176,7 +187,7 @@ export function SubtitleOverlay({ videoTitle, currentTime }: {
   async function upload(file: File) {
     const parsed = parseSubtitles(await file.text());
     if (!parsed.length) { setMsg('字幕檔解析不到內容'); return; }
-    setCues(parsed); setSyncIdx(null); setActiveName(file.name); setOffset(loadOffset(videoTitle, file.name)); setOpen(false);
+    setCues(parsed); setSyncIdx(null); setActiveName(file.name); setOffset(loadOffset(videoTitle)); setOpen(false);
   }
 
   function startSync() {
@@ -275,7 +286,7 @@ export function SubtitleOverlay({ videoTitle, currentTime }: {
                 className="mt-2 w-full px-3 py-2 rounded-lg bg-green-600 hover:bg-green-500 text-sm font-semibold disabled:opacity-40"
                 onClick={startSync} disabled={!cues.length}
               >🎯 對嘴校正（一按對齊）</button>
-              <div className="text-xs text-white/50 mt-1.5">差很多先用「對嘴校正」一按對齊；字幕比台詞早出現按「延後」，晚出現按「提前」微調。偏移量會依片名＋字幕檔記住，下次打開自動套用。</div>
+              <div className="text-xs text-white/50 mt-1.5">差很多先用「對嘴校正」一按對齊；字幕比台詞早出現按「延後」，晚出現按「提前」微調。偏移量依片名記住，同片名換來源或字幕檔都共用，下次打開自動套用。</div>
             </div>
             {activeName && <div className="text-xs text-green-300 mb-2 break-all">使用中：{activeName}
               <button className={`${btn} ml-2`} onClick={() => { setCues([]); setActiveName(''); saveSaved(videoTitle, null); }}>關閉</button></div>}
