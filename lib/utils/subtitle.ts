@@ -45,12 +45,23 @@ export function parseSubtitles(raw: string): SubtitleCue[] {
 }
 
 export function cueAt(cues: SubtitleCue[], time: number): string {
-  let lo = 0, hi = cues.length - 1, found = '';
+  // Binary-search the last cue starting at/before time, then scan back:
+  // cues can overlap (signs/songs over dialogue), and a plain binary
+  // search misses an active long cue when a short cue sits inside it.
+  let lo = 0, hi = cues.length - 1, idx = -1;
   while (lo <= hi) {
     const mid = (lo + hi) >> 1;
-    if (time < cues[mid].start) hi = mid - 1;
-    else if (time > cues[mid].end) lo = mid + 1;
-    else { found = cues[mid].text; break; }
+    if (cues[mid].start <= time) { idx = mid; lo = mid + 1; }
+    else hi = mid - 1;
   }
-  return found;
+  if (idx < 0) return '';
+  const active: string[] = [];
+  for (let i = idx; i >= 0 && i > idx - 30; i--) {
+    if (time <= cues[i].end && !active.includes(cues[i].text)) {
+      active.unshift(cues[i].text);
+    }
+    // Starts only get earlier going back; stop once far behind.
+    if (cues[i].start < time - 30) break;
+  }
+  return active.join('\n');
 }
