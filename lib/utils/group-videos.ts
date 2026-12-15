@@ -13,11 +13,12 @@
 import type { Video } from '@/lib/types';
 import { parseVideoTitle } from './video';
 import { toTaiwanTitle } from './tw-title';
+import { byCombinedScore } from './quality-score';
 
 export interface GroupedVideo {
-  /** Default source opened on click (fastest responding source) */
+  /** Default source opened on click (best quality+smoothness score) */
   representative: Video;
-  /** One entry per distinct source, fastest first */
+  /** One entry per distinct source, best combined score first */
   videos: Video[];
   /** Display name (representative's raw vod_name; card Taiwanizes it) */
   name: string;
@@ -39,12 +40,6 @@ export function groupTitleKey(rawTitle: string): string {
 export function groupYearKey(vodYear?: string): string {
   const m = (vodYear || '').match(/(?:19|20)\d{2}/);
   return m ? m[0] : '';
-}
-
-function byLatency(a: Video, b: Video): number {
-  if (a.latency === undefined) return 1;
-  if (b.latency === undefined) return -1;
-  return a.latency - b.latency;
 }
 
 export function groupVideos(videos: Video[]): GroupedVideo[] {
@@ -90,9 +85,9 @@ export function groupVideos(videos: Video[]): GroupedVideo[] {
 
   return order.map((key) => {
     // One entry per distinct source (same source may list the title
-    // twice); keep its fastest entry so "N 源" counts real sources.
+    // twice); keep its best-scoring entry so "N 源" counts real sources.
     const bySource = new Map<string, Video>();
-    for (const video of [...buckets.get(key)!].sort(byLatency)) {
+    for (const video of [...buckets.get(key)!].sort(byCombinedScore)) {
       if (!bySource.has(video.source)) bySource.set(video.source, video);
     }
     const group = [...bySource.values()];
