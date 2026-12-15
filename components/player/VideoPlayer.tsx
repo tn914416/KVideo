@@ -46,6 +46,7 @@ export function VideoPlayer({
   const [retryCount, setRetryCount] = useState(0);
   const MAX_MANUAL_RETRIES = 20;
   const lastSaveTimeRef = useRef(0);
+  const hasProgressRef = useRef(false);
   const currentTimeRef = useRef(0);
   const durationRef = useRef(0);
   const SAVE_INTERVAL = 5000; // 5 seconds throttle
@@ -132,6 +133,7 @@ export function VideoPlayer({
 
   // Handle time updates and save progress (throttled to every 5 seconds)
   const handleTimeUpdate = useCallback((currentTime: number, duration: number) => {
+    if (currentTime > 0.5 || duration > 0) hasProgressRef.current = true;
     // Always track current time for beforeunload
     currentTimeRef.current = currentTime;
     durationRef.current = duration;
@@ -160,6 +162,25 @@ export function VideoPlayer({
     window.addEventListener('beforeunload', handleBeforeUnload);
     return () => window.removeEventListener('beforeunload', handleBeforeUnload);
   }, [saveProgress]);
+
+  // Stall watchdog: some sources hang without firing a fatal HLS error,
+  // leaving an infinite spinner. If no playback progress within 15s,
+  // fall back direct -> proxy, then surface an error so the user can
+  // switch source instead of waiting forever.
+  useEffect(() => {
+    if (!playUrl || videoError) return;
+    hasProgressRef.current = false;
+    const timer = setTimeout(() => {
+      if (hasProgressRef.current) return;
+      if (!useProxy && proxyMode === 'retry') {
+        setUseProxy(true);
+        setShouldAutoPlay(true);
+      } else {
+        setVideoError('此來源載入逾時，請換其他來源試試');
+      }
+    }, 15000);
+    return () => clearTimeout(timer);
+  }, [playUrl, useProxy, retryCount, proxyMode, videoError]);
 
   // Handle video errors
   const handleVideoError = (error: string) => {
