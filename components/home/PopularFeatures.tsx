@@ -1,7 +1,7 @@
 /**
  * PopularFeatures - Main component for popular movies section
  * Displays Douban movie recommendations with tag filtering and infinite scroll.
- * Includes personalized "为你推荐" tag when user has 2+ watched items.
+ * Includes personalized "爲你推薦" tag when user has 2+ watched items.
  */
 
 'use client';
@@ -99,7 +99,7 @@ export function PopularFeatures({ onSearch }: PopularFeaturesProps) {
   };
 
   const handleRegularTagSelect = (tagId: string) => {
-    if (tagId === 'custom_高级' || tags.find(t => t.id === tagId)?.label === '高级') {
+    if (tagId === 'custom_高级' || tagId === 'custom_進階' || ['高级','進階'].includes(tags.find(t => t.id === tagId)?.label || '')) {
       window.location.href = '/premium';
       return;
     }
