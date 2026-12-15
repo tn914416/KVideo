@@ -10,6 +10,7 @@ import { createSubscription } from '@/lib/utils/source-import-utils';
 export type SortOption =
   | 'default'
   | 'relevance'
+  | 'quality-smooth'
   | 'latency-asc'
   | 'date-desc'
   | 'date-asc'
