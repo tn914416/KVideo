@@ -157,7 +157,7 @@ export const VideoGroupCard = memo<VideoGroupCardProps>(({
                             <div className="absolute bottom-0 left-0 right-0 p-3">
                                 {isActive && (
                                     <div className="lg:hidden text-white/90 text-xs mb-2 font-medium">
-                                        再次點擊播放 →
+                                        再次點選播放 →
                                     </div>
                                 )}
                                 {representative.type_name && (
