@@ -30,11 +30,39 @@ async function searchOne(query: string, lang: string): Promise<any[]> {
   } catch { return []; }
 }
 
+// Users type Traditional Chinese titles; OpenSubtitles matches English
+// original titles best. Resolve zh title -> English original via Douban
+// subject_suggest (sub_title field), trying Simplified + mainland-title
+// expansions (全面啟動 -> 盗梦空间 -> Inception).
+async function resolveEnglishTitles(clean: string): Promise<string[]> {
+  const zhQueries = [...new Set([
+    clean, ...queryVariants(clean), ...titleQueryExpansions(clean),
+  ])].filter(q => /[\u4e00-\u9fff]/.test(q)).slice(0, 3);
+  const found: string[] = [];
+  await Promise.all(zhQueries.map(async q => {
+    const bare = q.replace(/第[0-9一二三四五六七八九十]+[季部集]/g, '').trim();
+    try {
+      const res = await fetch(
+        `https://movie.douban.com/j/subject_suggest?q=${encodeURIComponent(bare)}`,
+        { headers: { 'User-Agent': 'Mozilla/5.0', Referer: 'https://movie.douban.com/' },
+          signal: AbortSignal.timeout(6000) });
+      if (!res.ok) return;
+      const data = await res.json();
+      for (const item of Array.isArray(data) ? data.slice(0, 2) : []) {
+        const sub = String(item.sub_title || '').trim();
+        if (sub && /[A-Za-z]/.test(sub) && !found.includes(sub)) found.push(sub);
+      }
+    } catch { /* best effort */ }
+  }));
+  return found.slice(0, 2);
+}
+
 async function handleSearch(title: string) {
   const clean = title.replace(/\[[^\]]*\]/g, '').trim();
+  const english = /[\u4e00-\u9fff]/.test(clean) ? await resolveEnglishTitles(clean) : [];
   const queries = [...new Set([
-    clean, ...queryVariants(clean), ...titleQueryExpansions(clean),
-  ])].filter(Boolean).slice(0, 4);
+    ...english, clean, ...queryVariants(clean), ...titleQueryExpansions(clean),
+  ])].filter(Boolean).slice(0, 5);
 
   const batches = await Promise.all(
     queries.flatMap(q => [searchOne(q, 'zht'), searchOne(q, 'chi')])
@@ -49,6 +77,7 @@ async function handleSearch(title: string) {
     const year = String(item.MovieYear || '');
     let score = Math.min(20, Math.log10(1 + (+item.SubDownloadsCnt || 0)) * 5);
     if (item.SubLanguageID === 'zht') score += 15;
+    if (english.some(e => movie.toLowerCase().includes(e.toLowerCase()))) score += 20;
     if (/\.(srt|vtt|ass)$/i.test(fileName)) score += 5;
     if (/chs|cht|chi|zht|中文|繁|简/i.test(fileName)) score += 5;
     byId.set(id, {
@@ -57,7 +86,7 @@ async function handleSearch(title: string) {
     });
   }
   const results = [...byId.values()].sort((a, b) => b.score - a.score).slice(0, 20);
-  return NextResponse.json({ results, queries }, { headers: CORS });
+  return NextResponse.json({ results, queries, english }, { headers: CORS });
 }
 
 async function handleDownload(url: string) {
