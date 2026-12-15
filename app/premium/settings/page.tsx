@@ -62,8 +62,8 @@ export default function PremiumSettingsPage() {
                                 </svg>
                             </Link>
                             <div>
-                                <h1 className="text-2xl font-bold text-[var(--text-color)]">高级模式设置</h1>
-                                <p className="text-sm text-[var(--text-color-secondary)]">管理高级模式的内容源和偏好设置</p>
+                                <h1 className="text-2xl font-bold text-[var(--text-color)]">進階模式設定</h1>
+                                <p className="text-sm text-[var(--text-color-secondary)]">管理進階模式的內容源和偏好設定</p>
                             </div>
                         </div>
                     </div>
@@ -122,9 +122,9 @@ export default function PremiumSettingsPage() {
 
             <ConfirmDialog
                 isOpen={isRestoreDefaultsDialogOpen}
-                title="恢复默认高级源"
-                message="这将重置所有高级源为默认配置。自定义源将被删除。是否继续？"
-                confirmText="恢复"
+                title="還原預設進階源"
+                message="這將重設所有進階源爲預設設定。自訂源將被刪除。是否繼續？"
+                confirmText="還原"
                 cancelText="取消"
                 onConfirm={handleRestoreDefaults}
                 onCancel={() => setIsRestoreDefaultsDialogOpen(false)}
