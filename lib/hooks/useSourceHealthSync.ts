@@ -17,14 +17,16 @@ export function useSourceHealthSync() {
         if (!settings[key]?.length) continue;
         const shared = await applySharedHealthStatus(settings[key], group);
         if (shared && (shared.disabled.length || shared.added.length)) {
-          settingsStore.saveSettings({ ...settingsStore.getSettings(), [key]: shared.sources });
+          const cur = settingsStore.getSettings();
+          settingsStore.saveSettings(group === 'premium' ? { ...cur, premiumSources: shared.sources } : { ...cur, sources: shared.sources });
           console.info(`[source-health:${group}] shared disabled:`, shared.disabled, 'added:', shared.added);
         }
         if (!isHealthCheckDue(group)) continue;
         const result = await runSourceHealthCheck(settingsStore.getSettings()[key], true, group);
         if (!result) continue;
         if (result.disabled.length || result.added.length) {
-          settingsStore.saveSettings({ ...settingsStore.getSettings(), [key]: result.sources });
+          const cur = settingsStore.getSettings();
+          settingsStore.saveSettings(group === 'premium' ? { ...cur, premiumSources: result.sources } : { ...cur, sources: result.sources });
           console.info(`[source-health:${group}] disabled:`, result.disabled, 'added:', result.added);
         }
       }
