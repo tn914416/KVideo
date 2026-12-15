@@ -4,6 +4,7 @@
 
 import type { SortOption } from '@/lib/store/settings-store';
 import type { Video } from '@/lib/types';
+import { byCombinedScore, combinedScore } from './quality-score';
 
 export function sortVideos(videos: Video[], sortBy: SortOption): Video[] {
   const sorted = [...videos];
@@ -61,20 +62,20 @@ export function sortVideos(videos: Video[], sortBy: SortOption): Video[] {
         return b.vod_name.localeCompare(a.vod_name, 'zh-CN');
       });
 
+    case 'quality-smooth':
+      // Pure quality + smoothness, relevance ignored
+      return sorted.sort(byCombinedScore);
+
     case 'default':
     default:
-      // Default: by relevance then latency
+      // Default: relevance first (exact title match stays on top),
+      // quality+smoothness combined score decides among similarly
+      // relevant results — e.g. same title from many sources.
       return sorted.sort((a, b) => {
-        const scoreA = (a as any).relevanceScore || 0;
-        const scoreB = (b as any).relevanceScore || 0;
-
-        if (scoreA !== scoreB) {
-          return scoreB - scoreA;
-        }
-
-        const latencyA = a.latency || 99999;
-        const latencyB = b.latency || 99999;
-        return latencyA - latencyB;
+        const scoreA = ((a as any).relevanceScore || 0) + combinedScore(a) * 0.8;
+        const scoreB = ((b as any).relevanceScore || 0) + combinedScore(b) * 0.8;
+        if (scoreA !== scoreB) return scoreB - scoreA;
+        return byCombinedScore(a, b);
       });
   }
 }
