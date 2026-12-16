@@ -214,6 +214,7 @@ export const TW_TITLE_MAP: ReadonlyArray<readonly [string, string]> = [
   ['爱宠大机密', '寵物當家'],
   ['小黄人', '小小兵'],
   ['海贼王', '航海王'],
+  ['浪客剑心', '神劍闖江湖'],
   ['龙珠', '七龍珠'],
   ['宠物小精灵', '神奇寶貝'],
   ['间谍过家家', 'SPY×FAMILY間諜家家酒'],
