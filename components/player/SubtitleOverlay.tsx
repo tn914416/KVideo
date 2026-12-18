@@ -227,6 +227,66 @@ export function SubtitleOverlay({ videoTitle, currentTime }: {
     setCues(parsed); setSyncIdx(null); setActiveName(file.name); setOffset(loadOffset(videoTitle)); setOpen(false);
   }
 
+
+  // Auto lip-sync prototype: sample audio loudness while playing and
+  // correlate speech activity with cue intervals to estimate offset.
+  // Needs same-origin/proxied media; direct cross-origin sources give
+  // silence to WebAudio and we report that instead of guessing.
+  const [autoSync, setAutoSync] = useState(false);
+  const autoRef = useRef<{ stop: () => void } | null>(null);
+  function toggleAutoSync() {
+    if (autoRef.current) { autoRef.current.stop(); return; }
+    const video = measureRef.current?.closest('div')?.parentElement
+      ?.querySelector('video') || document.querySelector('video');
+    if (!video || !cues.length) { setMsg('先載入字幕並開始播放'); return; }
+    let ctx: AudioContext;
+    try {
+      ctx = new AudioContext();
+      const src = ctx.createMediaElementSource(video);
+      const an = ctx.createAnalyser(); an.fftSize = 2048;
+      src.connect(an); an.connect(ctx.destination);
+      const buf = new Float32Array(an.fftSize);
+      const samples: { t: number; rms: number }[] = [];
+      setAutoSync(true); setMsg('自動對嘴聆聽中…播約 1 分鐘後自動校正');
+      const timer = setInterval(() => {
+        an.getFloatTimeDomainData(buf);
+        let sum = 0; for (const v of buf) sum += v * v;
+        samples.push({ t: video.currentTime, rms: Math.sqrt(sum / buf.length) });
+        if (samples.length % 100 === 0 && samples.length >= 300) {
+          const loud = samples.filter(x => x.rms > 0.02);
+          if (loud.length < 30) {
+            setMsg('讀不到聲音（直連來源擋住），請切代理模式或用一按對嘴');
+            autoRef.current?.stop(); return;
+          }
+          let best = { off: 0, score: -1 };
+          for (let off = -30; off <= 30; off += 0.5) {
+            let score = 0;
+            for (const x of samples) {
+              const inCue = cues.some(c => x.t + off >= c.start && x.t + off <= c.end);
+              score += (x.rms > 0.02) === inCue ? 1 : -1;
+            }
+            if (score > best.score) best = { off, score };
+          }
+          const conf = best.score / samples.length;
+          if (conf > 0.15) {
+            setOffset(Math.round(best.off * 10) / 10);
+            setMsg(`自動對嘴完成：偏移 ${best.off >= 0 ? '提前' : '延後'} ${Math.abs(best.off)} 秒（信心 ${Math.round(conf * 100)}%）`);
+            autoRef.current?.stop();
+          } else if (samples.length >= 1200) {
+            setMsg('自動對嘴信心不足，未套用；請用一按對嘴');
+            autoRef.current?.stop();
+          }
+        }
+      }, 100);
+      autoRef.current = { stop: () => {
+        clearInterval(timer); setAutoSync(false); autoRef.current = null;
+        ctx.close().catch(() => {});
+      } };
+    } catch {
+      setMsg('此來源無法讀取聲音，請切代理模式或用一按對嘴');
+    }
+  }
+
   function startSync() {
     if (!cues.length) return;
     const t = currentTime + offset;
@@ -363,6 +423,9 @@ export function SubtitleOverlay({ videoTitle, currentTime }: {
                 className="mt-2 w-full px-3 py-2 rounded-lg bg-green-600 hover:bg-green-500 text-sm font-semibold disabled:opacity-40"
                 onClick={startSync} disabled={!cues.length}
               >🎯 對嘴校正（一按對齊）</button>
+              <button className={`${btn} w-full mt-2`} onClick={toggleAutoSync} disabled={!cues.length}>
+                {autoSync ? '⏹ 停止自動對嘴聆聽' : '👂 自動對嘴（聽聲音校正，約播 1 分鐘）'}
+              </button>
               <div className="text-xs text-white/50 mt-1.5">差很多先用「對嘴校正」一按對齊；字幕比臺詞早出現按「延後」，晚出現按「提前」微調。偏移量依片名記住，同片名換來源或字幕檔都共用，下次開啟自動套用。</div>
             </div>
             {activeName && <div className="text-xs text-green-300 mb-2 break-all">使用中：{activeName}
