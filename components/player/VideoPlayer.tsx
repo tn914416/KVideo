@@ -22,6 +22,7 @@ interface VideoPlayerProps {
   isPremium?: boolean;
   // Danmaku props
   videoTitle?: string;
+  videoYear?: string;
   episodeName?: string;
   // Expose current time to parent
   externalTimeRef?: React.MutableRefObject<number>;
@@ -37,6 +38,7 @@ export function VideoPlayer({
   isReversed = false,
   isPremium = false,
   videoTitle,
+  videoYear,
   episodeName,
   externalTimeRef,
 }: VideoPlayerProps) {
@@ -264,6 +266,7 @@ export function VideoPlayer({
           onNextEpisode={onNextEpisode}
           isReversed={isReversed}
           videoTitle={videoTitle}
+          videoYear={videoYear}
           episodeName={episodeName}
         />
       )}
