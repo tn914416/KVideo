@@ -71,6 +71,21 @@ export function useVideoPlayer(
       // Let's clear it to show loading state if we want, or keep it.
       // Standard behavior: clear error and show loading.
       setVideoError('');
+      // Refresh cache: reuse detail fetched earlier this session so F5
+      // resumes instantly instead of re-querying the source.
+      try {
+        const cached = sessionStorage.getItem(`kvideo-detail:${source}:${videoId}`);
+        if (cached) {
+          const data = JSON.parse(cached);
+          if (data?.episodes?.length) {
+            setVideoData(data); setLoading(false);
+            const idx = episodeParamRef.current ? parseInt(episodeParamRef.current, 10) : 0;
+            const valid = idx >= 0 && idx < data.episodes.length ? idx : 0;
+            setCurrentEpisode(valid); setPlayUrl(data.episodes[valid].url);
+            return;
+          }
+        }
+      } catch { /* fall through to network */ }
       setLoading(true);
 
       const settings = settingsStore.getSettings();
@@ -106,6 +121,7 @@ export function useVideoPlayer(
       }
 
       if (data.success && data.data) {
+        try { sessionStorage.setItem(`kvideo-detail:${source}:${videoId}`, JSON.stringify(data.data)); } catch {}
         setVideoData(data.data);
         setLoading(false);
 
