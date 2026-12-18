@@ -67,8 +67,8 @@ interface SubResult {
   movie: string; year: string; downloads: number;
 }
 
-export function SubtitleOverlay({ videoTitle, currentTime }: {
-  videoTitle: string; currentTime: number;
+export function SubtitleOverlay({ videoTitle, videoYear = '', currentTime }: {
+  videoTitle: string; videoYear?: string; currentTime: number;
 }) {
   const [open, setOpen] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -213,7 +213,7 @@ export function SubtitleOverlay({ videoTitle, currentTime }: {
         const list: SubResult[] = data.results || [];
         if (!list.length) return;
         setResults(list);
-        const yearMatch = videoTitle.match(/(19|20)\d{2}/);
+        const yearMatch = (videoYear || videoTitle).match(/(19|20)\d{2}/);
         const sameYear = yearMatch ? list.filter(r => r.year === yearMatch[0]) : [];
         const pool = sameYear.length ? sameYear : list;
         const best = [...pool].sort((a, b) => b.downloads - a.downloads)[0];
