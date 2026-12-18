@@ -17,6 +17,7 @@ interface CustomVideoPlayerProps {
   isReversed?: boolean;
   // Danmaku props
   videoTitle?: string;
+  videoYear?: string;
   episodeName?: string;
 }
 
