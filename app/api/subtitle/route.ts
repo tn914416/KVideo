@@ -40,7 +40,7 @@ const ENGLISH_ALIASES: Record<string,string> = {
   '寄生上流':'Parasite','寄生虫':'Parasite','原罪犯':'Oldboy','老男孩':'Oldboy',
   '雞不可失':'Extreme Job','极限职业':'Extreme Job','神隱少女':'Spirited Away','千与千寻':'Spirited Away',
   '你的名字':'Your Name','模犯生':'Bad Genius','天才枪手':'Bad Genius','淒厲人妻':'Pee Mak','鬼夫':'Pee Mak',
-  '全面啟動':'Inception','盗梦空间':'Inception',
+  '全面啟動':'Inception','盗梦空间':'Inception','紅色追緝令':'Red Notice','红色通缉令':'Red Notice','冥界警局':'R.I.P.D.','通緝令':'Wanted',
 };
 async function resolveEnglishTitles(clean: string): Promise<string[]> {
   const alias = ENGLISH_ALIASES[clean] || titleQueryExpansions(clean).map(q=>ENGLISH_ALIASES[q]).find(Boolean);
