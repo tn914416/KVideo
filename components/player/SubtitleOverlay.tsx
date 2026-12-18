@@ -197,6 +197,30 @@ export function SubtitleOverlay({ videoTitle, currentTime }: {
     setLoading(false);
   }
 
+  // Auto-apply the best subtitle (highest downloads, Traditional first)
+  // once per title when nothing is loaded yet, so playback starts with
+  // subtitles without opening the panel. Offset memory still applies.
+  const autoTried = useRef('');
+  useEffect(() => {
+    if (!videoTitle || cues.length || autoTried.current === videoTitle) return;
+    autoTried.current = videoTitle;
+    (async () => {
+      try {
+        const res = await fetch(`/api/subtitle?action=search&title=${encodeURIComponent(videoTitle)}`);
+        const data = await res.json();
+        const list: SubResult[] = data.results || [];
+        if (!list.length) return;
+        setResults(list);
+        const best = [...list].sort((a, b) =>
+          ((b.lang === 'zht' ? 1 : 0) - (a.lang === 'zht' ? 1 : 0)) ||
+          b.downloads - a.downloads)[0];
+        await load(best);
+        setMsg(`已自動套用下載量最高字幕（${best.year || ''}，下載 ${best.downloads}）`);
+      } catch { /* manual search still available */ }
+    })();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [videoTitle]);
+
   async function upload(file: File) {
     const parsed = parseSubtitles(await file.text());
     if (!parsed.length) { setMsg('字幕檔解析不到內容'); return; }
