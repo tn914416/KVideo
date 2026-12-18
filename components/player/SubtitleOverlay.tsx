@@ -495,7 +495,7 @@ export function SubtitleOverlay({ videoTitle, currentTime }: {
             <div className="text-xs text-white/50 mt-2">簡體自動轉繁體；底色可遮硬字幕。時間不對用上方提前/延後按鈕調整。</div>
           </div>
           </div>,
-          document.body
+          document.fullscreenElement || document.body
         )}
       </div>
     </>
