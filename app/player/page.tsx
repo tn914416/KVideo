@@ -325,6 +325,7 @@ function PlayerContent() {
                 isReversed={isReversed}
                 isPremium={isPremium}
                 videoTitle={videoData?.vod_name || title || ''}
+                videoYear={videoData?.vod_year || ''}
                 episodeName={videoData?.episodes?.[currentEpisode]?.name || ''}
                 externalTimeRef={playerTimeRef}
               />
