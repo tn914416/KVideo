@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { parseSubtitles, cueAt, type SubtitleCue } from '@/lib/utils/subtitle';
 import { groupTitleKey } from '@/lib/utils/group-videos';
+import { toTaiwanTitle } from '@/lib/utils/tw-title';
 
 // The player remounts on source/proxy switch (stall watchdog), which
 // used to wipe the selected subtitle seconds after picking it. Keep the
@@ -353,9 +354,11 @@ export function SubtitleOverlay({ videoTitle, currentTime }: {
             {results?.map(r => (
               <button key={r.id} onClick={() => load(r)}
                 className="block w-full text-left px-2 py-2 rounded hover:bg-white/10">
-                <div className="text-sm break-all">{r.fileName}</div>
-                <div className="text-xs text-white/60">
-                  {r.lang === 'zht' ? '繁體' : '中文'} · {r.movie} {r.year} · 下載 {r.downloads}
+                <div className="text-sm break-all">
+                  {toTaiwanTitle(videoTitle)}（{r.year || '年份不明'}）· {r.lang === 'zht' ? '繁體字幕' : '中文字幕'}
+                </div>
+                <div className="text-xs text-white/60 break-all">
+                  英文原名 {r.movie} · 下載 {r.downloads} · {r.fileName}
                 </div>
               </button>
             ))}
