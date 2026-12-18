@@ -261,7 +261,7 @@ export function SubtitleOverlay({ videoTitle, currentTime }: {
         an.getFloatTimeDomainData(buf);
         let sum = 0; for (const v of buf) sum += v * v;
         samples.push({ t: video.currentTime, rms: Math.sqrt(sum / buf.length) });
-        if (samples.length % 100 === 0 && samples.length >= 300) {
+        if (samples.length % 100 === 0 && samples.length >= 600) {
           const sorted = [...samples].map(x => x.rms).sort((a, b) => a - b);
           const thresh = Math.max(0.005, sorted[Math.floor(sorted.length * 0.6)] || 0.02);
           const loud = samples.filter(x => x.rms > thresh);
@@ -279,11 +279,11 @@ export function SubtitleOverlay({ videoTitle, currentTime }: {
             if (score > best.score) best = { off, score };
           }
           const conf = best.score / (samples.length * 2);
-          if (conf > 0.15) {
+          if (conf > 0.35) {
             setOffset(Math.round(best.off * 10) / 10);
             setMsg(`自動對嘴完成：偏移 ${best.off >= 0 ? '提前' : '延後'} ${Math.abs(best.off)} 秒（信心 ${Math.round(conf * 100)}%）`);
             autoRef.current?.stop();
-          } else if (samples.length >= 1200) {
+          } else if (samples.length >= 1800) {
             setMsg(`自動對嘴信心不足（${Math.round(conf * 100)}%，最佳偏移 ${best.off} 秒），未套用；換對白段落再試或用一按對嘴`);
             autoRef.current?.stop();
           }
