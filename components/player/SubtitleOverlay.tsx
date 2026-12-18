@@ -9,7 +9,7 @@ import { toTaiwanTitle } from '@/lib/utils/tw-title';
 // The player remounts on source/proxy switch (stall watchdog), which
 // used to wipe the selected subtitle seconds after picking it. Keep the
 // chosen cues in a module cache + sessionStorage so they survive remounts.
-interface SavedSub { cues: SubtitleCue[]; name: string; offset: number; fontSize: number }
+interface SavedSub { cues: SubtitleCue[]; name: string; offset: number; fontSize: number; scale?: number }
 const subCache = new Map<string, SavedSub>();
 function cacheKey(title: string) { return 'kvideo-sub:' + title.replace(/\s+/g, ''); }
 function loadSaved(title: string): SavedSub | null {
@@ -77,6 +77,8 @@ export function SubtitleOverlay({ videoTitle, currentTime }: {
   const [activeName, setActiveName] = useState(() => loadSaved(videoTitle)?.name ?? '');
   const [fontSize, setFontSize] = useState(() => loadSaved(videoTitle)?.fontSize ?? 22);
   const [offset, setOffset] = useState(() => loadSaved(videoTitle)?.offset ?? 0);
+  const [scale, setScale] = useState(() => loadSaved(videoTitle)?.scale ?? 1);
+  const anchorRef = useRef<{ t: number; cue: number } | null>(null);
   const [msg, setMsg] = useState('');
   // Lip-sync calibration: freeze one upcoming cue as the target; when the
   // user hears that line start (or sees it in the burned-in subtitles) and
@@ -101,7 +103,7 @@ export function SubtitleOverlay({ videoTitle, currentTime }: {
     return () => ro.disconnect();
   }, []);
   const text = useMemo(
-    () => (cues.length ? cueAt(cues, currentTime + offset) : ''),
+    () => (cues.length ? cueAt(cues, currentTime * scale + offset) : ''),
     [cues, currentTime, offset]
   );
   // Font fills the black band: band height is derived from the font with
@@ -136,8 +138,8 @@ export function SubtitleOverlay({ videoTitle, currentTime }: {
   }, [videoTitle]);
 
   useEffect(() => {
-    if (cues.length) saveSaved(videoTitle, { cues, name: activeName, offset, fontSize });
-  }, [cues, activeName, offset, fontSize, videoTitle]);
+    if (cues.length) saveSaved(videoTitle, { cues, name: activeName, offset, fontSize, scale });
+  }, [cues, activeName, offset, fontSize, scale, videoTitle]);
 
   // Persist offset for this title (shared across sources/subtitle files,
   // kept even after closing the subtitle). Guarded on activeName so the
@@ -318,9 +320,22 @@ export function SubtitleOverlay({ videoTitle, currentTime }: {
   function applySync() {
     if (syncIdx === null || !cues[syncIdx]) return;
     // +0.2s compensates human reaction time after hearing the line start.
-    const next = Math.round((cues[syncIdx].start - currentTime + 0.2) * 10) / 10;
+    const cueStart = cues[syncIdx].start + 0.2;
+    const anchor = anchorRef.current;
+    if (anchor && Math.abs(currentTime - anchor.t) > 60) {
+      // Second anchor far from the first: solve drift rate + offset.
+      const sc = (cueStart - anchor.cue) / (currentTime - anchor.t);
+      if (sc > 0.9 && sc < 1.1) {
+        const off = cueStart - sc * currentTime;
+        setScale(sc); setOffset(Math.round(off * 10) / 10);
+        setMsg(`漂移校正完成：速率 ${sc.toFixed(4)}，整部貼合`);
+        anchorRef.current = null; setSyncIdx(null); return;
+      }
+    }
+    anchorRef.current = { t: currentTime, cue: cueStart };
+    const next = Math.round((cueStart - currentTime * scale) * 10) / 10;
     setOffset(next); setSyncIdx(null);
-    setMsg(`對嘴校正完成，偏移 ${next >= 0 ? '提前' : '延後'} ${Math.abs(next)} 秒`);
+    setMsg(`對嘴校正完成，偏移 ${next >= 0 ? '提前' : '延後'} ${Math.abs(next)} 秒；隔幾分鐘再對一次可算漂移速率`);
   }
   // Enter key also confirms, so calibration works without aiming at a button.
   useEffect(() => {
