@@ -120,7 +120,7 @@ export function SubtitleOverlay({ videoTitle, currentTime }: {
   const byWidth = playerSize.w ? (playerSize.w - 40) / longest : Infinity;
   const byHeight = playerSize.h ? (playerSize.h * 0.22) / (lineCount * 1.2 + 0.3) : Infinity;
   const effFontSize = Math.max(12, Math.floor(Math.min(scaled * 1.3, byWidth, byHeight)));
-  const bandHeight = Math.round(effFontSize * (lineCount * 1.2 + 0.3));
+  const bandHeight = Math.round(effFontSize * (lineCount * 1.2 + 1.1));
 
   // Title can change when switching grouped sources (different naming);
   // never wipe a user-selected subtitle for that. Restore saved cues for
@@ -367,7 +367,7 @@ export function SubtitleOverlay({ videoTitle, currentTime }: {
   return (
     <>
       {cues.length > 0 && syncIdx === null && (
-        <div ref={overlayRef} className="absolute left-0 right-0 bottom-0 z-20 pointer-events-none" style={{ height: bandHeight, maxHeight: '22%', fontSize: effFontSize }}>
+        <div ref={overlayRef} className="absolute left-0 right-0 bottom-0 z-20 pointer-events-none" style={{ height: bandHeight, maxHeight: '30%', fontSize: effFontSize }}>
           <div
             className="w-full h-full flex items-center justify-center text-center font-semibold text-white whitespace-pre-line px-4 py-1 overflow-hidden"
             style={{
