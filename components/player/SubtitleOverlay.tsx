@@ -365,7 +365,7 @@ export function SubtitleOverlay({ videoTitle, currentTime }: {
 
   return (
     <>
-      {cues.length > 0 && (
+      {cues.length > 0 && syncIdx === null && (
         <div ref={overlayRef} className="absolute left-0 right-0 bottom-0 z-20 pointer-events-none" style={{ height: bandHeight, maxHeight: '22%', fontSize: effFontSize }}>
           <div
             className="w-full h-full flex items-center justify-center text-center font-semibold text-white whitespace-pre-line px-4 py-1 overflow-hidden"
@@ -383,11 +383,11 @@ export function SubtitleOverlay({ videoTitle, currentTime }: {
       )}
       {syncIdx !== null && cues[syncIdx] && (
         <div
-          className="absolute left-1/2 -translate-x-1/2 z-50 rounded-2xl bg-black/90 text-white backdrop-blur-md shadow-2xl overflow-y-auto"
+          className="absolute left-1/2 -translate-x-1/2 z-50 rounded-2xl bg-black/70 text-white backdrop-blur-md shadow-2xl overflow-y-auto"
           onTouchStart={e => e.stopPropagation()}
           onTouchMove={e => e.stopPropagation()}
           style={{
-            bottom: compactSync ? '16%' : '24%',
+            top: '6%',
             width: tinySync ? 'min(92%,320px)' : compactSync ? 'min(88%,400px)' : 'min(80%,520px)',
             maxHeight: compactSync ? '62%' : '70%',
             padding: tinySync ? 10 : compactSync ? 12 : 16,
