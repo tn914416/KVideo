@@ -402,7 +402,7 @@ export function SubtitleOverlay({ videoTitle, videoYear = '', currentTime }: {
           }}
         >
           <div className="text-green-300 mb-1 leading-snug" style={{ fontSize: tinySync ? 11 : 12 }}>🎯 對嘴校正：聽到這句臺詞開始、或內嵌字幕出現這句時，立刻按按鈕（或 Enter）</div>
-          <div className="font-bold whitespace-pre-line" style={{ fontSize: tinySync ? 15 : compactSync ? 17 : 20, margin: compactSync ? '6px 0' : '8px 0' }}>{cues[syncIdx].text}</div>
+          <div className="font-bold whitespace-pre-line" style={{ fontSize: tinySync ? 15 : compactSync ? 17 : 20, margin: compactSync ? '6px 0' : '8px 0', minHeight: (tinySync ? 15 : compactSync ? 17 : 20) * 2.6, display: 'flex', alignItems: 'center' }}>{cues[syncIdx].text}</div>
           <button
             className="w-full rounded-xl bg-green-600 hover:bg-green-500 font-bold"
             style={{ padding: tinySync ? '8px 12px' : compactSync ? '10px 14px' : '12px 16px', fontSize: tinySync ? 15 : compactSync ? 16 : 18 }}
