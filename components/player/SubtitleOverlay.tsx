@@ -274,11 +274,11 @@ export function SubtitleOverlay({ videoTitle, currentTime }: {
             let score = 0;
             for (const x of samples) {
               const inCue = cues.some(c => x.t + off >= c.start && x.t + off <= c.end);
-              score += (x.rms > thresh) === inCue ? 1 : -1;
+              score += (x.rms > thresh) ? (inCue ? 2 : -2) : (inCue ? -0.5 : 0.5);
             }
             if (score > best.score) best = { off, score };
           }
-          const conf = best.score / samples.length;
+          const conf = best.score / (samples.length * 2);
           if (conf > 0.15) {
             setOffset(Math.round(best.off * 10) / 10);
             setMsg(`自動對嘴完成：偏移 ${best.off >= 0 ? '提前' : '延後'} ${Math.abs(best.off)} 秒（信心 ${Math.round(conf * 100)}%）`);
