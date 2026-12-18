@@ -341,7 +341,11 @@ export function SubtitleOverlay({ videoTitle, videoYear = '', currentTime }: {
   // Enter key also confirms, so calibration works without aiming at a button.
   useEffect(() => {
     if (syncIdx === null) return;
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Enter') applySync(); };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Enter') applySync();
+      else if (e.key === 'ArrowLeft') setSyncIdx(i => Math.max(0, (i ?? 1) - 1));
+      else if (e.key === 'ArrowRight') setSyncIdx(i => Math.min(cues.length - 1, (i ?? 0) + 1));
+    };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
     // eslint-disable-next-line react-hooks/exhaustive-deps
