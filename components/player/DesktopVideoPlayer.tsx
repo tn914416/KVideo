@@ -30,6 +30,7 @@ interface DesktopVideoPlayerProps {
   isReversed?: boolean;
   // Danmaku props
   videoTitle?: string;
+  videoYear?: string;
   episodeName?: string;
 }
 
@@ -45,6 +46,7 @@ export function DesktopVideoPlayer({
   onNextEpisode,
   isReversed = false,
   videoTitle = '',
+  videoYear = '',
   episodeName = '',
 }: DesktopVideoPlayerProps) {
   const { refs, data, actions } = useDesktopPlayerState();
@@ -284,7 +286,7 @@ export function DesktopVideoPlayer({
       </div>
       {/* Outside the overflow-hidden clip: the subtitle panel is taller
           than the mobile player and was clipped/frozen inside it. */}
-      <SubtitleOverlay videoTitle={videoTitle} currentTime={currentTime} />
+      <SubtitleOverlay videoTitle={videoTitle} videoYear={videoYear} currentTime={currentTime} />
     </div>
   );
 }
