@@ -269,16 +269,27 @@ export function SubtitleOverlay({ videoTitle, currentTime }: {
             setMsg('讀不到聲音（直連來源擋住），請切代理模式或用一按對嘴');
             autoRef.current?.stop(); return;
           }
+          // Onset scoring: speech starts should land near cue starts.
+          const onsets: number[] = [];
+          for (let i = 1; i < samples.length; i++) {
+            if (samples[i].rms > thresh && samples[i - 1].rms <= thresh &&
+                (onsets.length === 0 || samples[i].t - onsets[onsets.length - 1] > 1)) {
+              onsets.push(samples[i].t);
+            }
+          }
           let best = { off: 0, score: -1 };
           for (let off = -300; off <= 300; off += 1) {
             let score = 0;
+            for (const t of onsets) {
+              score += cues.some(c => Math.abs(c.start - (t + off)) <= 1) ? 3 : -1;
+            }
             for (const x of samples) {
               const inCue = cues.some(c => x.t + off >= c.start && x.t + off <= c.end);
-              score += (x.rms > thresh) ? (inCue ? 2 : -2) : (inCue ? -0.5 : 0.5);
+              score += (x.rms > thresh) ? (inCue ? 1 : -1) : (inCue ? -0.25 : 0.25);
             }
             if (score > best.score) best = { off, score };
           }
-          const conf = best.score / (samples.length * 2);
+          const conf = best.score / (samples.length + onsets.length * 3);
           if (conf > 0.35) {
             setOffset(Math.round(best.off * 10) / 10);
             setMsg(`自動對嘴完成：偏移 ${best.off >= 0 ? '提前' : '延後'} ${Math.abs(best.off)} 秒（信心 ${Math.round(conf * 100)}%）`);
