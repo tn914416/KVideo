@@ -239,12 +239,21 @@ export function SubtitleOverlay({ videoTitle, currentTime }: {
     const video = measureRef.current?.closest('div')?.parentElement
       ?.querySelector('video') || document.querySelector('video');
     if (!video || !cues.length) { setMsg('先載入字幕並開始播放'); return; }
-    let ctx: AudioContext;
     try {
-      ctx = new AudioContext();
-      const src = ctx.createMediaElementSource(video);
-      const an = ctx.createAnalyser(); an.fftSize = 2048;
-      src.connect(an); an.connect(ctx.destination);
+      // MediaElementSource can be created only once per element and
+      // closing its context silences playback, so cache it module-wide
+      // and never close; stopping only stops sampling.
+      const cache = (globalThis as any).__kvideoAudio ||= new WeakMap();
+      let entry = cache.get(video);
+      if (!entry) {
+        const ctx = new AudioContext();
+        const src = ctx.createMediaElementSource(video);
+        const an = ctx.createAnalyser(); an.fftSize = 2048;
+        src.connect(an); an.connect(ctx.destination);
+        entry = { ctx, an }; cache.set(video, entry);
+      }
+      entry.ctx.resume().catch(() => {});
+      const an = entry.an;
       const buf = new Float32Array(an.fftSize);
       const samples: { t: number; rms: number }[] = [];
       setAutoSync(true); setMsg('自動對嘴聆聽中…播約 1 分鐘後自動校正');
@@ -280,7 +289,6 @@ export function SubtitleOverlay({ videoTitle, currentTime }: {
       }, 100);
       autoRef.current = { stop: () => {
         clearInterval(timer); setAutoSync(false); autoRef.current = null;
-        ctx.close().catch(() => {});
       } };
     } catch {
       setMsg('此來源無法讀取聲音，請切代理模式或用一按對嘴');
