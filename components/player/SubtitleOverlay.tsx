@@ -213,7 +213,10 @@ export function SubtitleOverlay({ videoTitle, currentTime }: {
         const list: SubResult[] = data.results || [];
         if (!list.length) return;
         setResults(list);
-        const best = [...list].sort((a, b) => b.downloads - a.downloads)[0];
+        const yearMatch = videoTitle.match(/(19|20)\d{2}/);
+        const sameYear = yearMatch ? list.filter(r => r.year === yearMatch[0]) : [];
+        const pool = sameYear.length ? sameYear : list;
+        const best = [...pool].sort((a, b) => b.downloads - a.downloads)[0];
         await load(best);
         setMsg(`已自動套用下載量最高字幕（${best.year || ''}，下載 ${best.downloads}）`);
       } catch { /* manual search still available */ }
