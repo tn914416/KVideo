@@ -15,6 +15,7 @@ import { toSimplified, toTraditional } from './zh-convert';
 
 export const TW_TITLE_MAP: ReadonlyArray<readonly [string, string]> = [
   // 系列 / 熱門電影（大陸譯名 -> 台灣譯名）
+  ['红色通缉令', '紅色追緝令'],
   ['速度与激情：特别行动', '玩命關頭：特別行動'],
   ['速度与激情', '玩命關頭'],
   ['复仇者联盟', '復仇者聯盟'],
