@@ -262,7 +262,9 @@ export function SubtitleOverlay({ videoTitle, currentTime }: {
         let sum = 0; for (const v of buf) sum += v * v;
         samples.push({ t: video.currentTime, rms: Math.sqrt(sum / buf.length) });
         if (samples.length % 100 === 0 && samples.length >= 300) {
-          const loud = samples.filter(x => x.rms > 0.02);
+          const sorted = [...samples].map(x => x.rms).sort((a, b) => a - b);
+          const thresh = Math.max(0.005, sorted[Math.floor(sorted.length * 0.6)] || 0.02);
+          const loud = samples.filter(x => x.rms > thresh);
           if (loud.length < 30) {
             setMsg('讀不到聲音（直連來源擋住），請切代理模式或用一按對嘴');
             autoRef.current?.stop(); return;
@@ -272,7 +274,7 @@ export function SubtitleOverlay({ videoTitle, currentTime }: {
             let score = 0;
             for (const x of samples) {
               const inCue = cues.some(c => x.t + off >= c.start && x.t + off <= c.end);
-              score += (x.rms > 0.02) === inCue ? 1 : -1;
+              score += (x.rms > thresh) === inCue ? 1 : -1;
             }
             if (score > best.score) best = { off, score };
           }
@@ -282,7 +284,7 @@ export function SubtitleOverlay({ videoTitle, currentTime }: {
             setMsg(`自動對嘴完成：偏移 ${best.off >= 0 ? '提前' : '延後'} ${Math.abs(best.off)} 秒（信心 ${Math.round(conf * 100)}%）`);
             autoRef.current?.stop();
           } else if (samples.length >= 1200) {
-            setMsg('自動對嘴信心不足，未套用；請用一按對嘴');
+            setMsg(`自動對嘴信心不足（${Math.round(conf * 100)}%，最佳偏移 ${best.off} 秒），未套用；換對白段落再試或用一按對嘴`);
             autoRef.current?.stop();
           }
         }
