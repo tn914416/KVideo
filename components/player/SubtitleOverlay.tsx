@@ -270,7 +270,7 @@ export function SubtitleOverlay({ videoTitle, currentTime }: {
             autoRef.current?.stop(); return;
           }
           let best = { off: 0, score: -1 };
-          for (let off = -120; off <= 120; off += 1) {
+          for (let off = -300; off <= 300; off += 1) {
             let score = 0;
             for (const x of samples) {
               const inCue = cues.some(c => x.t + off >= c.start && x.t + off <= c.end);
